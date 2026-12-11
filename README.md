@@ -50,9 +50,20 @@ Diagnóstico de derechos de una obra musical: [`app/index.html`](app/index.html)
 
 Es un diagnóstico orientativo por reglas, no asesoría legal. ⚖️ Los fundamentos deben validarse contra el texto vigente de la ley.
 
+## MVP · Etapa C: Contrato
+
+`app/contrato.html` toma la obra diagnosticada en la etapa B y arma un borrador de **mandato de administración** (comisión mercantil) entre el talento y QShow.
+
+- Sólo se arma con derechos propios del talento; la obra por encargo y la editora exigen su contrato de soporte y restringen el alcance.
+- Si el talento es socio de una sociedad de gestión colectiva, el poder se otorga a un apoderado persona física autorizado por INDAUTOR (LFDA art. 196; RLFDA arts. 109 a 113) y QShow sólo presta servicios de reportes y cálculo.
+- Resumen en lenguaje claro para el talento, cláusulas con fundamento, datos pendientes en rojo y lista de revisión para el abogado.
+- Auditado por el Diablo legal (5 pasadas) y el Diablo digital. Pruebas: `node app/test/contrato.test.js`.
+
+> Borrador para revisión del abogado. ⚖️ VALIDAR fundamentos antes de usarlo con un talento real.
+
 ## Estado
 
-🚧 En desarrollo durante el hackathon. Etapa B (repertorio) con MVP funcional; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
+🚧 En desarrollo durante el hackathon. Etapas B (repertorio) y C (contrato) con MVP funcional; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
 
 ---
 
