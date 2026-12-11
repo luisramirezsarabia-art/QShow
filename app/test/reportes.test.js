@@ -196,4 +196,12 @@ t('Textos literales: RLFDA 108, CCF 2604 y 2571', () => { const F = R.FUNDAMENTO
 t('Territorio: Estados Unidos de América, E U A y Estados Unidos Mexicanos', () => { ['Estados Unidos de América', 'E.U.A.', 'United States of America'].forEach(x => { const m = unaFila({ territorio: x, iswc: 'T0345246801' }); m[0].tipoFuente = 'mlc'; assert.strictEqual(R.cruzar(m, [flor()], facs(), { hoy }).filas[0].territorio, 'US', x); }); const e = unaFila({ territorio: 'Estados Unidos Mexicanos' }); assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].territorio, 'MX'); });
 t('SoundExchange: la duda no nombra sólo sociedades mexicanas', () => { const e = unaFila({ territorio: 'US' }); e[0].tipoFuente = 'sociedadConexos'; e[0].nombre = 'SoundExchange_2026.csv'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.estado, 'porConfirmar'); assert.ok(f.motivo.includes('extranjera')); assert.ok(!f.motivo.includes('SOMEXFON')); });
 
+
+/* Tercera pasada del Chamuco de la sesión principal */
+t('Mandato en "Estados Unidos Mexicanos": cubre MX, no US', () => { assert.strictEqual(R.territorioCubierto('Estados Unidos Mexicanos', 'MX'), true); assert.strictEqual(R.territorioCubierto('Estados Unidos Mexicanos', 'US'), false); const f = sello({ territorio: 'Estados Unidos Mexicanos' }); assert.strictEqual(R.cruzar(unaFila(), [flor()], f, { hoy }).filas[0].estado, 'cruzada'); assert.strictEqual(R.cruzar(unaFila({ territorio: 'US' }), [flor()], f, { hoy }).filas[0].estado, 'sinFacultad'); });
+t('Mandato terminado: motivo con CCF 2597 y 2604', () => { const f = sello().map(x => Object.assign({}, x, { fechaInicio: '2025-01-01', fechaFin: '2026-11-30' })); const m = R.cruzar(unaFila(), [flor()], f, { hoy }).filas[0].motivo; assert.ok(m.includes('sabiendo que cesó el mandato')); assert.ok(m.includes('2569, 2570, 2597 y 2604')); });
+t('Cuentas: art. 2571 al final', () => assert.ok(R.FUNDAMENTOS.cuentas.texto.endsWith('(art. 2571).')));
+t('montoTexto conserva el texto original del CSV', () => { const f = fila(todo(), 'R3-2'); assert.strictEqual(f.montoTexto, '1.480,50'); assert.strictEqual(f.monto, 1480.5); });
+t('bmi_andi.csv se clasifica como mexicana (heurística por nombre)', () => { const e = unaFila({ territorio: 'US', iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'bmi_andi.csv'; assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].sociedadMx, true); });
+
 console.log(`${ok} pruebas aprobadas`);

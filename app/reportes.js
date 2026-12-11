@@ -19,6 +19,7 @@
  *     periodo, plataforma, territorio, titulo, isrc, iswc,   // texto normalizado ('' si falta)
  *     reproducciones: 1200 | null,
  *     monto: 12.345678 | null,        // en la moneda original, sin convertir ni redondear
+ *     montoTexto: '1.480,50',         // el texto original de la celda del CSV ('' si la fila no vino de leerCSV)
  *     moneda: 'MXN' | '',
  *     tipoFuente: 'distribuidora' | 'mlc' | 'sociedad' | 'sociedadConexos' | null,
  *                                     // sociedad = autores; sociedadConexos = intérpretes o productores (paga fonograma)
@@ -63,7 +64,9 @@
  * Reglas de emisor: una sociedad de conexos siempre paga fonograma y The MLC siempre composición, diga lo
  * que diga la columna de derecho. The MLC con territorio distinto de US: porConfirmar. Pago de sociedad de
  * gestión mexicana (SACM, SOMEXFON, ANDI, EJE o territorio MX): porConfirmar, cobrable false y
- * sociedadMx: true; lo cobra el socio (LFDA 195) y QShow sólo concilia, sin comisión. Sociedad de conexos: ANDI o EJE pagan al intérprete y SOMEXFON
+ * sociedadMx: true; lo cobra el socio (LFDA 195) y QShow sólo concilia, sin comisión. La sociedad se
+ * identifica por heurística sobre el nombre del archivo y la columna de emisor: si aparece una sigla
+ * mexicana gana sobre una extranjera (por ejemplo, "bmi_andi.csv" se clasifica como mexicana por "andi"). Sociedad de conexos: ANDI o EJE pagan al intérprete y SOMEXFON
  * al productor (se lee del nombre del archivo o de la columna de emisor); si no se sabe, porConfirmar.
  *
  * La etapa E liquida sólo si liquidable === true y sólo filas con cobrable === true, por moneda y por titular (titulares[].pct),
@@ -81,7 +84,7 @@
   const CCOM = ' (o Código de Comercio, arts. 298, 307 y 308, si es comisión mercantil ⚖️ VALIDAR)';
   const F = {
     gestion: { cita: 'LFDA, arts. 192 y siguientes ⚖️ VALIDAR', texto: 'Las sociedades de gestión colectiva recaudan y entregan a autores y titulares de derechos conexos las cantidades que se generan a su favor.' },
-    cuentas: { cita: 'Código Civil Federal, arts. 2569, 2570 y 2571 ⚖️ VALIDAR' + CCOM, texto: 'El mandatario está obligado a dar al mandante cuentas exactas de su administración, conforme al convenio, si lo hubiere; no habiéndolo, cuando el mandante lo pida, y en todo caso al fin del contrato (art. 2569); debe entregar al mandante todo lo que haya recibido en virtud del poder (art. 2570).' },
+    cuentas: { cita: 'Código Civil Federal, arts. 2569, 2570 y 2571 ⚖️ VALIDAR' + CCOM, texto: 'El mandatario está obligado a dar al mandante cuentas exactas de su administración, conforme al convenio, si lo hubiere; no habiéndolo, cuando el mandante lo pida, y en todo caso al fin del contrato (art. 2569); debe entregar al mandante todo lo que haya recibido en virtud del poder (art. 2570); y lo anterior se observa aunque lo recibido no fuere debido al mandante (art. 2571).' },
     apoderado: { cita: 'LFDA, arts. 195 y 196; RLFDA, arts. 109 a 112 ⚖️ VALIDAR', texto: 'Los legitimados eligen ejercer sus derechos en forma individual, por apoderado o a través de la sociedad; si dieron mandato a la sociedad, no cobran por sí mismos salvo que lo revoquen (art. 195). Si el socio opta por apoderado, éste debe ser persona física autorizada por el Instituto y el poder no es sustituible ni delegable (art. 196; RLFDA 109-112).' },
     apoderadoQShow: { cita: 'Conclusión de QShow ⚖️ VALIDAR', texto: 'Por lo anterior, QShow, persona moral, no puede ser el apoderado del socio ante una sociedad de gestión mexicana: lo que ésta paga lo cobra el socio o su apoderado persona física, y QShow sólo concilia. Las sociedades extranjeras (por ejemplo ASCAP, BMI o PRS) se rigen por su propia ley y contratos.' },
     mandato: { cita: 'Código Civil Federal, art. 2562 ⚖️ VALIDAR', texto: 'El mandatario, en el desempeño de su encargo, se sujeta a las instrucciones recibidas del mandante y en ningún caso puede proceder contra disposiciones expresas del mismo.' },
@@ -285,7 +288,7 @@
     if (/todo el mundo|mundial|worldwide|global|todos los paises/.test(tf)) return true;
     const t = String(terrFila || '').toUpperCase().trim();
     if (!t || t === 'WW' || t === 'ZZ') return null;
-    const palabras = ' ' + tf.replace(/[^a-z]+/g, ' ').trim() + ' ';
+    const palabras = ' ' + tf.replace(/[^a-z]+/g, ' ').trim().replace(/\bestados unidos mexicanos\b/g, 'mexico') + ' ';
     const tiene = n => n.length >= 2 && palabras.includes(' ' + n + ' ');
     if (/^[A-Z]{2}$/.test(t)) {
       const nombres = [PAISES[t]].concat(t === 'US' ? ['eua', 'ee uu', 'eeuu', 'usa'] : []).filter(Boolean);
@@ -381,7 +384,7 @@
         periodo: f.periodo || '', plataforma: f.plataforma || '', territorio: codigoTerritorio(f.territorio),
         titulo: f.titulo || '', isrc: f.isrc || '', iswc: f.iswc || '',
         reproducciones: typeof f.reproducciones === 'number' && isFinite(f.reproducciones) ? f.reproducciones : null,
-        monto: typeof f.monto === 'number' && isFinite(f.monto) ? f.monto : null, moneda: f.moneda || '',
+        monto: typeof f.monto === 'number' && isFinite(f.monto) ? f.monto : null, montoTexto: typeof f.montoTexto === 'string' ? f.montoTexto : '', moneda: f.moneda || '',
         tipoFuente: TIPOS_FUENTE[f.tipoFuente] ? f.tipoFuente : null, derecho: null,
         estado: null, motivo: '', cruce: null, titulares: [], cobrable: false, montoEsParteDelTitular: f.parteDelTitular === true
       };
@@ -465,7 +468,7 @@
       if (!vigentes.length) {
         if (vig.every(v => v === 'despues')) return marca('sinFacultad', `El periodo ${fila.periodo} es posterior a la terminación o revocación del mandato: ya no está cubierto (${F.vigencia.cita}).`, 'No se cobra. Si QShow ya lo recibió y corresponde al talento, se le entrega íntegro sin comisión y se informa en el estado de cuenta (CCF 2570-2571); si corresponde a un tercero, se informa al emisor y al talento; entre QShow y el talento, lo recibido en virtud del mandato se entrega aunque no le fuera debido (CCF 2571 ⚖️ VALIDAR). Nunca se retiene. Notifica la revocación al emisor (CCF 2597; regla general: art. 2604 ⚖️ VALIDAR).');
         if (vig.includes('parcial')) return marca('porConfirmar', `El periodo ${fila.periodo} cae en parte dentro y en parte fuera de la vigencia del mandato: hay que prorratear.`, 'Pide al emisor el desglose por mes o prorratea con el equipo.');
-        if (vig.includes('terminado')) return marca('porConfirmar', `El periodo cae en la vigencia, pero el mandato ya terminó o fue revocado: terminado, lo que haga QShow no obliga al talento y sólo rinde cuentas y entrega lo recibido (CCF 2569, 2570 y 2604 ⚖️ VALIDAR).`, 'Revisa la cláusula de cobro posterior a la terminación antes de cobrar.');
+        if (vig.includes('terminado')) return marca('porConfirmar', `El periodo cae en la vigencia, pero el mandato ya terminó o fue revocado: terminado, lo que QShow, sabiendo que cesó el mandato, hiciere con un tercero que lo ignora no obliga al talento, salvo el caso del art. 2597; sólo rinde cuentas y entrega lo recibido (CCF 2569, 2570, 2597 y 2604 ⚖️ VALIDAR).`, 'Revisa la cláusula de cobro posterior a la terminación antes de cobrar.');
         if (vig.includes('sinFechas')) return marca('porConfirmar', 'El mandato no trae fechas de vigencia: no se puede verificar que el periodo esté cubierto.', 'Captura en la etapa C la fecha de inicio y de fin del mandato.');
         if (vig.includes('revocadoSinFecha')) return marca('porConfirmar', 'El mandato está revocado y no se capturó la fecha de revocación: no se sabe si este periodo se devengó antes.', 'Captura la fecha de revocación en la etapa C.');
         if (vig.includes('ilegible')) return marca('porConfirmar', `No se entiende el periodo "${fila.periodo || 'sin dato'}": no se puede verificar la vigencia del mandato.`, 'Pide al emisor el periodo en formato AAAA-MM o AAAA-T#.');
