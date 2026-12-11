@@ -38,9 +38,21 @@ Diagrama de flujo por responsable (talento, QShow, equipo jurídico y revisor), 
 
 - [Diagrama en HTML](flujo/index.html) · [PDF](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.pdf) · [PNG](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.png)
 
+## MVP · Etapa B: Repertorio
+
+Diagnóstico de derechos de una obra musical: [`app/index.html`](app/index.html).
+
+- Captura la obra, sus autores con porcentajes y editoras, y sus grabaciones (intérprete, productor, ISRC, año de la primera fijación).
+- Devuelve un semáforo, los titulares de cada derecho con su vigencia, los hallazgos con su fundamento en la LFDA y una ruta de acción.
+- Valida ISWC (dígito verificador ISO 15707), ISRC, sumas de participaciones, duplicados, obra por encargo (arts. 83 y 83 bis) y reparto legal sin pacto (arts. 81 y 80).
+- Motor de reglas en [`app/motor.js`](app/motor.js), sin dependencias. Pruebas: `node app/test/motor.test.js`.
+- Funciona abriendo el HTML o con cualquier servidor estático. Datos ficticios; no guarda nada fuera del navegador.
+
+Es un diagnóstico orientativo por reglas, no asesoría legal. ⚖️ Los fundamentos deben validarse contra el texto vigente de la ley.
+
 ## Estado
 
-🚧 Arranque del repositorio. La estructura y el código se irán agregando durante el hackathon.
+🚧 En desarrollo durante el hackathon. Etapa B (repertorio) con MVP funcional; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
 
 ---
 
