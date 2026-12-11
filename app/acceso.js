@@ -14,7 +14,7 @@
   'use strict';
 
   // Versión vigente del aviso de privacidad (la interfaz la usa para fechar la constancia).
-  const AVISO_VERSION = 'A-0.3';
+  const AVISO_VERSION = 'A-0.4';
   // Mientras el aviso tenga datos del responsable pendientes, la constancia es de demostración.
   const AVISO_DEMO = true;
 
@@ -38,7 +38,7 @@
     mandato: { cita: 'Código Civil Federal, arts. 2546, 2555 y 2556', texto: 'Por el mandato, el mandatario se obliga a ejecutar por cuenta del mandante los actos jurídicos que éste le encarga. Debe otorgarse en escritura pública o en carta poder firmada ante dos testigos, con las firmas del otorgante y de los testigos ratificadas ante notario, juez o autoridad administrativa, cuando es general, cuando el interés del negocio excede mil veces el salario mínimo (hoy, la UMA; decreto DOF 27-01-2016, transitorio tercero; ⚖️ VALIDAR) o cuando el acto debe constar en instrumento público; en los demás casos basta escrito privado firmado ante dos testigos.' },
     moral: { cita: 'Código Civil Federal, art. 27', texto: 'Las personas morales obran y se obligan por medio de los órganos que las representan, por disposición de la ley o conforme a su escritura constitutiva y estatutos.' },
     nna: { cita: 'Ley General de los Derechos de Niñas, Niños y Adolescentes, art. 76', texto: 'Niñas, niños y adolescentes tienen derecho a la protección de sus datos personales; quienes ejercen la patria potestad, tutela o guarda y custodia deben orientar y supervisar sus conductas atendiendo al interés superior de la niñez.' },
-    lft175: { cita: 'Ley Federal del Trabajo, art. 175 Bis', texto: 'No se considera trabajo la ejecución musical o interpretación artística de menores de quince años bajo la supervisión de quienes ejercen la patria potestad cuando la relación consta por escrito con el consentimiento expreso de éstos y el compromiso del solicitante de respetar los derechos de la niñez, no interfiere con su educación, esparcimiento y recreación, y la contraprestación nunca es menor a la que recibiría un mayor de quince y menor de dieciocho años.' },
+    lft175: { cita: 'Ley Federal del Trabajo, art. 175 Bis', texto: 'No se considera trabajo la ejecución musical o interpretación artística de menores de quince años bajo la supervisión de los padres, tutores o quienes ejerzan la patria potestad cuando la relación consta por escrito con el consentimiento expreso de éstos y el compromiso del solicitante de respetar los derechos de la niñez, las actividades no interfieren con su educación, esparcimiento y recreación ni implican riesgo para su integridad o salud, y la contraprestación nunca es menor a la que recibiría un mayor de quince y menor de dieciocho años.' },
     autorFisico: { cita: 'LFDA, art. 12', texto: 'Autor es la persona física que ha creado una obra literaria y artística.' },
     interprete: { cita: 'LFDA, art. 116 (ref. DOF 14-05-2026)', texto: 'Artista intérprete o ejecutante es el cantante, músico o cualquiera otra persona que interprete o ejecute una obra literaria o artística o una expresión del folclor. Los extras y las participaciones eventuales no quedan incluidos.' },
     productor: { cita: 'LFDA, art. 130', texto: 'Productor de fonogramas es la persona física o moral que fija por primera vez los sonidos y es responsable de la edición, reproducción y publicación de fonogramas.' },
@@ -189,6 +189,8 @@
 
     const moral = tipoPer === 'moral' || (tipoPer !== 'fisica' && rfc.ok && rfc.persona === 'moral');
     const persona = moral ? 'moral' : 'fisica';
+    // Nombre con sigla de sociedad y sin tipo ni RFC de moral: no se le piden CURP ni edad hasta aclarar.
+    const posibleMoral = !moral && tipoPer !== 'fisica' && pareceSociedad(nombre);
 
     // Edad: por CURP; si no hay, por el RFC de persona física.
     let edad = null, fuenteEdad = null;
@@ -198,7 +200,7 @@
     }
     const menor = edad != null && edad < 18;
     const segun = fuenteEdad === 'RFC' ? 'el RFC (edad aproximada: el RFC no indica el siglo; confírmala con la CURP)' : 'la CURP';
-    const REGALIAS = 'Las regalías que obtenga por su trabajo le pertenecen en propiedad, administración y usufructo (art. 429); mientras sea menor, ejerce esos derechos por medio de su representante (arts. 23 y 425), salvo la cuenta de depósito que puede abrir desde los 15 años (art. 23, párr. 2). ⚖️ VALIDAR';
+    const REGALIAS = 'Las regalías que obtenga por su trabajo le pertenecen en propiedad, administración y usufructo (art. 429); mientras sea menor, para contratar o comparecer necesita el consentimiento expreso de quien ejerce la patria potestad (arts. 23 y 424), salvo la cuenta de depósito que puede abrir desde los 15 años (art. 23, párr. 2). ⚖️ VALIDAR';
     const DATOS_MENOR = 'El consentimiento para el tratamiento de sus datos lo otorga su representante (CCF, arts. 23 y 425), atendiendo a su derecho a la protección de sus datos personales (LGDNNA, art. 76).';
     const FIRMA_MENOR = 'Firman el menor y quienes ejerzan la patria potestad (ambos padres, salvo que sólo uno la ejerza; CCF, arts. 414 y 424); si la ejercen los abuelos, se acredita con la resolución del juez de lo familiar.';
 
@@ -209,7 +211,7 @@
 
     /* Tipo de persona */
     if (rfc.ok && tipoPer && tipoPer !== rfc.persona) add('rojo', 'Tipo de persona y RFC no coinciden', `Se marcó persona ${tipoPer === 'moral' ? 'moral' : 'física'}, pero el RFC capturado es de persona ${rfc.persona === 'moral' ? 'moral (12 caracteres)' : 'física (13 caracteres)'}.`, F.rfc, 'Corrige el tipo de persona o el RFC.');
-    if (!moral && tipoPer !== 'fisica' && pareceSociedad(nombre)) add('ambar', 'Parece persona moral sin RFC', 'El nombre parece de una sociedad o asociación (S.A., S. de R.L., S.A.S., A.C. o S.C.), pero no se marcó persona moral ni se capturó un RFC de 12 caracteres. Se está tratando como persona física.', F.moral, 'Marca "persona moral" y captura su RFC.');
+    if (posibleMoral) add('ambar', 'Parece persona moral sin RFC', 'El nombre parece de una sociedad o asociación (S.A., S. de R.L., S.A.S., A.C. o S.C.), pero no se marcó persona moral ni se capturó un RFC de 12 caracteres. Se está tratando como persona física.', F.moral, 'Marca "persona moral" y captura su RFC.');
 
     /* Persona moral */
     if (moral) {
@@ -231,7 +233,7 @@
     if (!moral) {
       if (curp.vacio) {
         if (extranjero) add('verde', 'Sin CURP (persona extranjera)', 'Sólo tiene CURP la persona extranjera con estancia regular en México (LGP, art. 91); si no, se identifica con pasaporte.', F.curp, null);
-        else add('ambar', 'Sin CURP', 'Se solicitará antes del contrato: la ley obliga a los particulares a solicitarla para prestar sus servicios, y sirve para validar la identidad y la edad del talento.', F.curp, 'Captura la CURP antes de firmar el contrato.');
+        else if (!posibleMoral) add('ambar', 'Sin CURP', 'Se solicitará antes del contrato: la ley obliga a los particulares a solicitarla para prestar sus servicios, y sirve para validar la identidad y la edad del talento.', F.curp, 'Captura la CURP antes de firmar el contrato.');
       } else if (!curp.ok) {
         const m = { longitud: `Tiene ${curp.valor.length} caracteres; la CURP tiene 18.`, formato: 'No sigue la estructura de la CURP (4 letras, fecha AAMMDD, H/M/X, entidad, 3 consonantes, diferenciador y verificador).', entidad: 'La clave de entidad federativa (posiciones 12 y 13) no existe.', fecha: 'La fecha de nacimiento (posiciones 5 a 10) no es una fecha real.', futura: 'La fecha de nacimiento es posterior a hoy.' }[curp.motivo];
         add('rojo', 'CURP inválida', m, F.curp, 'Corrige la CURP con la constancia de RENAPO.');
@@ -287,18 +289,18 @@
       } else if (repCar === 'tutela') {
         if (moral) add('rojo', 'La tutela no aplica a una persona moral', 'Una empresa se representa por sus órganos o apoderados.', F.moral, 'Elige "apoderado".');
         else if (edad == null) add('ambar', 'Tutela sin edad acreditada', 'La tutela procede para menores de edad no sujetos a patria potestad; sin CURP no se puede confirmar la edad del titular.', [F.tutela, F.mayoria], 'Captura la CURP del titular.');
-        else if (!menor) add('ambar', 'Tutela de una persona mayor de edad', 'Para personas mayores de edad con discapacidad la SCJN declaró inconstitucional el régimen de interdicción y tutela sustitutiva (1a./J. 142/2022 (11a.), reg. 2025583, sobre el Código Civil de la Ciudad de México); la persona firma por sí con los apoyos y salvaguardias que designe (CNPCyF, arts. 445 a 451). ⚖️ VALIDAR', [F.apoyos, F.tutela], 'Que la persona titular firme por sí, con los apoyos que designe; si sólo necesita quien la represente, usa "apoderado".');
+        else if (!menor) add('ambar', 'Tutela de una persona mayor de edad', 'Para personas mayores de edad con discapacidad la SCJN declaró inconstitucional el régimen de interdicción y tutela sustitutiva (1a./J. 142/2022 (11a.), reg. 2025583, sobre el Código Civil de la Ciudad de México); la persona firma por sí y puede designar los apoyos que necesite (CNPCyF, art. 445); sólo excepcionalmente el juez designa apoyos y fija salvaguardias (arts. 446 a 451). Si existe una resolución de interdicción anterior, revisa su estado (transitorio Décimo Noveno del decreto que expide el CNPCyF, DOF 07-06-2023). ⚖️ VALIDAR', [F.apoyos, F.tutela], 'Que la persona titular firme por sí, con los apoyos que designe; si sólo necesita quien la represente, usa "apoderado".');
         else add('ambar', 'Persona menor de edad bajo tutela', `Tiene ${edad} años. La tutela es para menores no sujetos a patria potestad; requiere la declaración previa y se acredita con el auto de discernimiento, que se inscribe en el Registro Civil. ${REGALIAS}`, [F.tutela, F.tutelaPrueba], 'Adjunta el auto de discernimiento de la tutela o el acta de tutela del Registro Civil.');
       } else {
         if (menor) add('ambar', 'Apoderado de una persona menor de edad', 'El poder de un menor lo otorga quien ejerce la patria potestad o la tutela; hay que revisar quién lo firmó y con qué facultades.', [F.patria, F.mandato], 'Adjunta el poder y la constancia de quien lo otorgó.');
-        else if (edad == null && !moral) add('ambar', 'Representación por apoderado sin edad acreditada', 'Sin CURP (ni RFC de persona física) no se puede confirmar si la persona titular es mayor de edad.', [F.mayoria, F.mandato], 'Captura la CURP del titular.');
+        else if (edad == null && !moral && !posibleMoral) add('ambar', 'Representación por apoderado sin edad acreditada', 'Sin CURP (ni RFC de persona física) no se puede confirmar si la persona titular es mayor de edad.', [F.mayoria, F.mandato], 'Captura la CURP del titular.');
       }
       if (!repDoc) add('ambar', 'Falta el documento que acredita la representación', 'Acta de nacimiento (patria potestad), auto de discernimiento de tutela, poder notarial o carta poder, o acta constitutiva y poder (persona moral). La carta poder firmada ante dos testigos, sin ratificar, sólo basta para un mandato especial cuyo interés no exceda de mil veces el salario mínimo (hoy, la UMA; ⚖️ VALIDAR) (art. 2556 CCF); un poder general requiere escritura pública o carta poder con firmas ratificadas (art. 2555).', [F.mandato, F.moral], 'Indica el documento que acredita la representación.');
       else add('verde', 'Representación documentada', `${repNombre || 'Representante'} · ${tiene(CARACTER, repCar) ? CARACTER[repCar] : 'carácter sin definir'} · ${repDoc}. Se revisa el original antes de firmar.`, null, null);
     }
 
     /* Intérprete menor de 15 años */
-    if (menor && edad < 15 && tipos.includes('interprete')) add('ambar', 'Intérprete menor de 15 años', `Tiene ${edad} años. Su interpretación artística no se considera trabajo sólo si se cumplen las reglas del art. 175 Bis de la Ley Federal del Trabajo.`, F.lft175, 'El contrato debe constar por escrito con el consentimiento expreso de quien ejerce la patria potestad y el compromiso del art. 175 Bis LFT.');
+    if (menor && edad < 15 && tipos.includes('interprete')) add('ambar', 'Intérprete menor de 15 años', `Tiene ${edad} años. Su interpretación artística no se considera trabajo sólo si se cumplen las reglas del art. 175 Bis de la Ley Federal del Trabajo.`, F.lft175, 'El contrato debe constar por escrito con el consentimiento expreso de los padres, tutores o quienes ejerzan la patria potestad y el compromiso del art. 175 Bis LFT.');
 
     if (!t.declara) add('rojo', 'Falta la declaración de veracidad', 'Quien llena el alta declara, bajo su responsabilidad, que los datos son ciertos y que tiene la calidad que marcó (titular o representante).', null, 'Marca la casilla de declaración.');
 
