@@ -1,0 +1,34 @@
+<p align="center">
+  <img src="assets/qshow-logo.jpg" alt="¿QShow?" width="520">
+</p>
+
+# ¿QShow? — LEGAL AI HACKATHON BY LAWGIC
+
+Herramienta digital para el cumplimiento normativo de las **regalías musicales** y la **administración de derechos patrimoniales** de autores, compositores, cantantes, intérpretes y ejecutantes en México.
+
+## El problema
+
+Quien crea o interpreta música rara vez sabe qué derechos tiene, quién los cobra, cuánto le corresponde y ante qué entidad reclamarlos. Las regalías se reparten entre distribuidoras, sociedades de gestión colectiva y contratos que el artista no siempre entiende.
+
+## Qué hará QShow
+
+- Identificar qué derechos genera cada obra y cada fonograma (autor, intérprete, productor).
+- Orientar sobre su registro y cobro ante las entidades que correspondan.
+- Revisar repartos y reportes de regalías con reglas claras y verificables.
+- Señalar riesgos en contratos de distribución, edición y representación.
+
+## Marco normativo de referencia
+
+- Ley Federal del Derecho de Autor y su Reglamento.
+- Disposiciones del INDAUTOR.
+- Régimen fiscal aplicable a las regalías.
+
+> Proyecto en desarrollo para el Legal AI Hackathon by Lawgic (11 de diciembre de 2026).
+
+## Estado
+
+🚧 Arranque del repositorio. La estructura y el código se irán agregando durante el hackathon.
+
+---
+
+Ingeniería Jurídica Digital · Lic. Luis Ramírez
