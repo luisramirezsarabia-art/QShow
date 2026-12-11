@@ -63,15 +63,18 @@
   if (!obj(config.pactos)) config.pactos = {};
   if (typeof config.iva !== 'string' && typeof config.iva !== 'number') config.iva = '16';
   if (!Array.isArray(config.retenciones) || !config.retenciones.every(obj)) config.retenciones = null;
-  // Saldos de fracciones de pagos ya pagados: { id: { entrada, salida, huella } } (sólo textos decimales).
+  // Saldos de fracciones de pagos ya pagados: { id: { pagos: [{ periodos, huella, entrada, salida }] } } (sólo textos decimales).
   const DEC_OK = /^\d{1,12}(\.\d{1,10})?$/;
   let fracciones = leerLS(K.fracciones);
-  fracciones = obj(fracciones) ? Object.fromEntries(Object.keys(fracciones).filter(k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && obj(fracciones[k])
-    && DEC_OK.test(String(fracciones[k].entrada)) && DEC_OK.test(String(fracciones[k].salida)) && typeof fracciones[k].huella === 'string')
-    .map(k => [k, { entrada: fracciones[k].entrada, salida: fracciones[k].salida, huella: fracciones[k].huella,
-      periodos: Array.isArray(fracciones[k].periodos) ? fracciones[k].periodos.filter(x => typeof x === 'string').slice(0, 100) : [] }])) : {};
+  const CLAVE_OK = k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  const listaPagos = x => obj(x) ? (Array.isArray(x.pagos) ? x.pagos : [x]).filter(obj).slice(-500) : [];
+  const periodosOk = x => Array.isArray(x.periodos) ? x.periodos.filter(y => typeof y === 'string').slice(0, 100) : [];
+  fracciones = obj(fracciones) ? Object.fromEntries(Object.keys(fracciones).filter(CLAVE_OK).map(k => [k, { pagos: listaPagos(fracciones[k])
+    .filter(x => DEC_OK.test(String(x.entrada)) && DEC_OK.test(String(x.salida)) && typeof x.huella === 'string')
+    .map(x => ({ periodos: periodosOk(x), huella: x.huella, entrada: x.entrada, salida: x.salida })) }]).filter(([, v]) => v.pagos.length)) : {};
   let registro = leerLS(K.registro);
-  registro = obj(registro) ? Object.fromEntries(Object.keys(registro).filter(k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && obj(registro[k])).map(k => [k, registro[k]])) : {};
+  registro = obj(registro) ? Object.fromEntries(Object.keys(registro).filter(CLAVE_OK).map(k => [k, { pagos: listaPagos(registro[k]).filter(x => typeof x.huella === 'string')
+    .map(x => ({ periodos: periodosOk(x), huella: x.huella, revisores: Array.isArray(x.revisores) ? x.revisores.filter(y => typeof y === 'string').slice(0, 2) : [], comprobante: typeof x.comprobante === 'string' ? x.comprobante : '' })) }]).filter(([, v]) => v.pagos.length)) : {};
   let res = null;
 
   const titulares = () => {
@@ -262,9 +265,9 @@
     else { const inp = campo('[data-comp]'); r = L.pagar(res.pagos[i], inp && inp.files && inp.files[0] ? inp.files[0].name : ''); }
     if (!r.ok) { const e = [...document.querySelectorAll('.err')].find(x => x.id === 'err-' + id); if (e) e.textContent = r.error; return; }
     res.pagos[i] = r.pago;
-    registro = Object.assign({}, registro, L.registroDe(res));
+    registro = L.registroDe(res, registro);
     guardarLS(K.registro, registro);
-    if (r.pago.estado === 'pagado') { fracciones = Object.assign({}, fracciones, L.fraccionesDe(res)); guardarLS(K.fracciones, fracciones); }
+    if (r.pago.estado === 'pagado') { fracciones = L.fraccionesDe(res, fracciones); guardarLS(K.fracciones, fracciones); }
     pintar(sel, oc);
   });
   addEventListener('afterprint', () => document.body.classList.remove('solo-ec'));

@@ -288,7 +288,7 @@ t('Fracciones por titular: se calculan exactas y se arrastran al siguiente perio
   assert.ok(L.estadoDeCuenta(r2, 'Ana Ruiz').monedas[0].renglones.some(x => x.concepto === 'Fracciones acumuladas' && x.monto === '0.01'));
   // Mismo periodo ya pagado: se reproduce igual (no vuelve a sumar su propio saldo)
   const e1 = { obra: obra(), cruce: { moneda: 'MXN', filas: [fila({ monto: '10.0099' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } };
-  assert.strictEqual(pago(L.liquidarConSaldos(e1, guardado), 'Ana Ruiz').huella, guardado['ana ruiz|MXN'].huella);
+  assert.strictEqual(pago(L.liquidarConSaldos(e1, guardado), 'Ana Ruiz').huella, guardado['ana ruiz|MXN'].pagos[0].huella);
 });
 t('Estado de cuenta: cada renglón trae total del renglón de origen, filas y fecha de cobro', () => {
   const r = res([fila({ monto: '100', fechaCobro: '2026-11-06' }), fila({ monto: '50', fechaCobro: '2026-11-06' })]);
@@ -396,12 +396,12 @@ t('Fracciones encadenadas con el registro: el periodo nuevo se paga; un cambio e
   const pagarAna = r => { let p = L.revisar(pago(r, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago; r.pagos = r.pagos.map(q => q.id === p.id ? p : q); return r; };
   let fr = {}, reg = {};
   const r1 = pagarAna(L.aplicarRegistro(L.liquidarConSaldos(ent('2026-10'), fr), reg));
-  reg = Object.assign({}, reg, L.registroDe(r1)); fr = Object.assign({}, fr, L.fraccionesDe(r1));
+  reg = L.registroDe(r1, reg); fr = L.fraccionesDe(r1, fr);
   // Periodo 2: no lo bloquea el comprobante del periodo 1 y parte del saldo de salida
   const r2 = L.aplicarRegistro(L.liquidarConSaldos(ent('2026-11'), fr), reg);
   const a2 = pago(r2, 'Ana Ruiz');
   assert.deepStrictEqual([a2.estado, a2.bruto, a2.saldoFraccionesExacto], ['por_revisar', 601, '0.00188']);
-  pagarAna(r2); reg = Object.assign({}, reg, L.registroDe(r2)); fr = Object.assign({}, fr, L.fraccionesDe(r2));
+  pagarAna(r2); reg = L.registroDe(r2, reg); fr = L.fraccionesDe(r2, fr);
   // Periodo 3: la cadena sigue
   assert.strictEqual(pago(L.aplicarRegistro(L.liquidarConSaldos(ent('2026-12'), fr), reg), 'Ana Ruiz').saldoFraccionesExacto, '0.00782');
   // Cambio de comisión en el periodo 2 ya pagado: se reproduce con su saldo de entrada y se bloquea (sin sumar de nuevo)
@@ -409,6 +409,61 @@ t('Fracciones encadenadas con el registro: el periodo nuevo se paga; un cambio e
   const b = pago(r2b, 'Ana Ruiz');
   assert.deepStrictEqual([b.estado, b.bruto, b.fraccionPreviaExacto], ['pendiente', 601, '0.00594']);
   assert.ok(b.motivos.some(m => /Ya se marcó un pago anterior/.test(m)));
+});
+t('Historial por titular: pagar julio, agosto y septiembre; recargar agosto idéntico no vuelve a pagar ni consume saldo', () => {
+  const o = obra(); o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra', pct: '33.3333' }, { nombre: 'Beto Lara', rol: 'música', pct: '66.6667' }];
+  const per = (periodo, monto) => ({ obra: o, hoy: '2026-12-11', cruce: { moneda: 'MXN', filas: [fila({ periodo, monto: monto || '0.10', fechaCobro: '2026-12-01' })] }, talentos: { 'Ana Ruiz': talento() } });
+  let fr = {}, reg = {};
+  const ciclo = (periodo, monto) => {
+    const r = L.aplicarRegistro(L.liquidarConSaldos(per(periodo, monto), fr), reg);
+    let p = pago(r, 'Ana Ruiz');
+    if (p.estado === 'por_revisar') {
+      p = L.revisar(p, 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'c' + periodo + '.pdf').pago;
+      r.pagos = r.pagos.map(q => q.id === p.id ? p : q);
+      reg = L.registroDe(r, reg); fr = L.fraccionesDe(r, fr);
+    }
+    return p;
+  };
+  const jul = ciclo('2026-07'), ago = ciclo('2026-08'), sep = ciclo('2026-09');
+  assert.deepStrictEqual([jul.bruto, ago.bruto, sep.bruto], [3, 3, 3]);   // 0.0033333 por periodo: tres juntan 0.0099999, aún sin centavo
+  assert.strictEqual(fr['ana ruiz|MXN'].pagos.length, 3);
+  assert.strictEqual(reg['ana ruiz|MXN'].pagos.length, 3);
+  const ago2 = ciclo('2026-08');
+  assert.deepStrictEqual([ago2.estado, ago2.bruto, ago2.fraccionPreviaExacto, ago2.huella], ['pagado', 3, '0.0033333', ago.huella]);
+  const ago3 = ciclo('2026-08', '0.20');
+  assert.strictEqual(ago3.estado, 'pendiente');
+  assert.ok(ago3.motivos.some(m => /Ya se marcó un pago anterior/.test(m)));
+  const oct = ciclo('2026-10');                                            // parte de la salida de septiembre
+  assert.deepStrictEqual([oct.estado, oct.fraccionPreviaExacto], ['pagado', sep.saldoFraccionesExacto]);
+  // Forma antigua (un solo pago guardado) sigue leyéndose
+  const viejo = { 'ana ruiz|MXN': { huella: ago.huella, periodos: ['2026-08'], entrada: '0.0033333', salida: '0.0066666' } };
+  assert.strictEqual(pago(L.liquidarConSaldos(per('2026-08'), viejo), 'Ana Ruiz').fraccionPreviaExacto, '0.0033333');
+});
+t('Historial: fuera de orden, trimestre contra mes, pago que abarca varios y periodo sin orden se bloquean', () => {
+  const per = filas => ({ obra: obra(), cruce: { moneda: 'MXN', filas: filas.map(([periodo, monto]) => fila({ periodo, monto: monto || '0.10', fechaCobro: '2026-12-01' })) }, talentos: { 'Ana Ruiz': talento() } });
+  let fr = {}, reg = {};
+  const ciclo = (...filas) => {
+    const r = L.aplicarRegistro(L.liquidarConSaldos(per(filas), fr), reg);
+    let p = pago(r, 'Ana Ruiz');
+    if (p.estado === 'por_revisar') {
+      p = L.revisar(p, 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'c.pdf').pago;
+      r.pagos = r.pagos.map(q => q.id === p.id ? p : q); reg = L.registroDe(r, reg); fr = L.fraccionesDe(r, fr);
+    }
+    return p;
+  };
+  assert.strictEqual(ciclo(['2026-T1']).estado, 'pagado');
+  assert.strictEqual(ciclo(['2026-T3']).estado, 'pagado');
+  const t2 = ciclo(['2026-T2']);                                            // anterior a uno ya pagado
+  assert.strictEqual(t2.estado, 'pendiente');
+  assert.ok(t2.motivos.some(m => /periodos posteriores/.test(m)));
+  const ago = ciclo(['2026-08', '0.20']);                                   // agosto está dentro del T3 pagado
+  assert.strictEqual(ago.estado, 'pendiente');
+  assert.ok(ago.motivos.some(m => /Ya se marcó un pago anterior/.test(m)));
+  const ambos = ciclo(['2026-T1'], ['2026-T3']);                            // abarca dos pagos guardados
+  assert.ok(ambos.motivos.some(m => /se pagaron por separado/.test(m)));
+  const raro = ciclo(['otoño 2026']);
+  assert.ok(raro.motivos.some(m => /no se puede ordenar/.test(m)));
+  assert.strictEqual(ciclo(['2026-T4']).estado, 'pagado');                   // el siguiente en orden sí se paga
 });
 /* ---------- estado de cuenta ---------- */
 t('Estado de cuenta: ocultar porcentajes no muestra % ni comisión desglosada', () => {

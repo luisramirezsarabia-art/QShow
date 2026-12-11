@@ -736,18 +736,58 @@
     return res.alertas.filter(a => !(a.pago && pagados.has(a.pago)));
   }
 
-  // ¿Los periodos guardados y los del pago son ajenos entre sí? Sin periodos guardados se asume que no (bloquea).
-  const otroPeriodo = (guardados, p) => Array.isArray(guardados) && guardados.length > 0 && p.periodos.length > 0 && !p.periodos.some(x => guardados.indexOf(x) >= 0);
-  // Aplica revisiones guardadas. Si cambió algún monto (huella distinta), la revisión anterior no vale.
-  // Un pago anterior de otro periodo no bloquea: es el pago del periodo nuevo.
+  /* Historial por llave (titular|moneda): cada pago guardado conserva sus periodos, para no confundir un periodo
+     ya pagado con uno nuevo. Registro: { id: { pagos: [{ periodos, huella, revisores, comprobante }] } }.
+     Fracciones: { id: { pagos: [{ periodos, huella, entrada, salida }] } }. Se acepta la forma antigua (un solo pago). */
+  const TOPE_HISTORIAL = 500;
+  function historial(x) {
+    if (!obj(x)) return [];
+    if (Array.isArray(x.pagos)) return x.pagos.filter(obj);
+    return typeof x.huella === 'string' ? [x] : [];
+  }
+  const periodosDe = x => Array.isArray(x && x.periodos) ? x.periodos.filter(y => typeof y === 'string') : [];
+  // ¿Se solapan dos periodos? Por rango de fechas cuando ambos se entienden (2024-T1 y 2024-01 se solapan); si no, por texto.
+  const solapan = (a, b) => { const ra = rangoPeriodo(a), rb = rangoPeriodo(b); return ra && rb ? ra.ini <= rb.fin && rb.ini <= ra.fin : a === b; };
+  // ¿Comparten periodo? Sin periodos en alguno de los dos se asume que sí (lo más seguro: bloquea o reproduce).
+  // Las entradas antiguas sin periodos cruzan con todo: reproducen su entrada y no arrastran su salida.
+  const cruza = (x, p) => { const g = periodosDe(x); return !g.length || !p.periodos.length || p.periodos.some(y => g.some(z => solapan(y, z))); };
+  const entradaQueCruza = (hist, p) => hist.find(x => cruza(x, p)) || null;
+  // Motivo para no pagar sin conciliar: el pago abarca varios pagos guardados, o va antes de uno ya pagado, o su
+  // periodo no se puede ordenar frente a los pagados. Evita contar dos veces (o perder) el saldo de fracciones.
+  function conflictoDeOrden(hist, p) {
+    const pagados = hist.filter(x => x.comprobante || typeof x.salida === 'string');
+    const cruzan = pagados.filter(x => cruza(x, p));
+    if (cruzan.length > 1) return `El pago abarca periodos que se pagaron por separado (${cruzan.map(x => periodosDe(x).join(', ')).join(' / ')}): concilia antes de pagar.`;
+    if (cruzan.length) return null;
+    const otros = pagados.filter(x => periodosDe(x).length);
+    if (!otros.length) return null;
+    const inicios = p.periodos.map(y => rangoPeriodo(y));
+    if (!p.periodos.length || inicios.some(r => !r)) return 'El periodo de este pago no se puede ordenar frente a los ya pagados (usa AAAA, AAAA-MM, AAAA-MM-DD o AAAA-T1..T4): concilia el saldo de fracciones antes de pagar.';
+    const desde = inicios.map(r => r.ini).sort()[0];
+    const despues = otros.filter(x => periodosDe(x).some(y => { const r = rangoPeriodo(y); return !r || r.ini > desde; }));
+    if (despues.length) return `Ya se pagaron periodos posteriores (${despues.map(x => periodosDe(x).join(', ')).join(' / ')}): pagar un periodo anterior fuera de orden requiere conciliar el saldo de fracciones.`;
+    return null;
+  }
+  const bloquear = (p, m) => { const q = Object.assign({}, p, { motivos: p.motivos.concat(m) }); q.estado = estadoDe(q); return q; };
+  // Agrega o reemplaza en el historial la entrada que comparte periodo con el pago.
+  function anotar(prev, id, p, dato) {
+    const hist = historial(prev && propia(prev, id) ? prev[id] : null).filter(x => !cruza(x, p));
+    return { pagos: hist.concat(Object.assign({ periodos: p.periodos.slice(), huella: p.huella }, dato)).slice(-TOPE_HISTORIAL) };
+  }
+  // Copia segura del objeto guardado (sin claves peligrosas).
+  const copia = prev => { const o = {}; if (obj(prev)) Object.keys(prev).forEach(k => { if (!CLAVE_MALA(k) && obj(prev[k])) o[k] = prev[k]; }); return o; };
+
+  // Aplica revisiones guardadas. Busca en el historial el pago que comparte periodo con éste: si es idéntico (misma
+  // huella) lo reproduce; si cambió y ya tenía comprobante, lo bloquea (evita doble pago). Sin cruce, es un pago nuevo.
   function aplicarRegistro(res, registro) {
     registro = registro || {};
     res.pagos = res.pagos.map(p => {
-      let g = Object.prototype.hasOwnProperty.call(registro, p.id) ? registro[p.id] : null;
-      if (g && g.huella !== p.huella && otroPeriodo(g.periodos, p)) g = null;
+      const hist = historial(propia(registro, p.id) ? registro[p.id] : null);
+      const conflicto = p.estado === 'informativo' ? null : conflictoDeOrden(hist, p);
+      if (conflicto) return bloquear(p, conflicto);
+      const g = entradaQueCruza(hist, p);
       if (g && g.comprobante && g.huella !== p.huella) {
-        // Ya hubo un pago con otros montos o condiciones: no se vuelve a pagar sin conciliar (evita doble pago).
-        const q = Object.assign({}, p, { motivos: p.motivos.concat(`Ya se marcó un pago anterior (comprobante ${g.comprobante}) con otros montos o condiciones: concilia y paga sólo la diferencia.`), pagoPrevio: g.comprobante });
+        const q = Object.assign({}, p, { motivos: p.motivos.concat(`Ya se marcó un pago anterior (comprobante ${g.comprobante}) con otros montos o condiciones para este periodo: concilia y paga sólo la diferencia.`), pagoPrevio: g.comprobante });
         q.estado = estadoDe(q);
         return q;
       }
@@ -760,32 +800,42 @@
     res.alertas = alertasVigentes(res);
     return res;
   }
-  const registroDe = res => {
-    const o = {};
-    res.pagos.forEach(p => { if (p.revisores.length || p.comprobante) o[p.id] = { huella: p.huella, periodos: p.periodos.slice(), revisores: p.revisores.slice(), comprobante: p.comprobante }; });
+  // Registro actualizado: el anterior más las revisiones y comprobantes de esta liquidación.
+  const registroDe = (res, prev) => {
+    const o = copia(prev);
+    res.pagos.forEach(p => { if (p.revisores.length || p.comprobante) o[p.id] = anotar(o, p.id, p, { revisores: p.revisores.slice(), comprobante: p.comprobante }); });
     return o;
   };
-  // Saldos de fracciones de los pagos ya pagados: { id: { entrada, salida, huella, periodos } }. entrada es el saldo previo
-  // que usó ese pago; salida, el resto que pasa al siguiente periodo; periodos, los que cubrió.
+  // Saldos de fracciones actualizados con los pagos ya pagados. entrada: saldo previo que usó ese pago; salida: el
+  // resto que pasa al periodo siguiente.
   const sinComas = s => String(s || '').replace(/,/g, '');
-  const fraccionesDe = res => {
-    const o = {};
-    res.pagos.forEach(p => { if (p.estado === 'pagado') o[p.id] = { entrada: sinComas(p.fraccionPreviaExacto), salida: sinComas(p.saldoFraccionesExacto), huella: p.huella, periodos: p.periodos.slice() }; });
+  const fraccionesDe = (res, prev) => {
+    const o = copia(prev);
+    res.pagos.forEach(p => { if (p.estado === 'pagado') o[p.id] = anotar(o, p.id, p, { entrada: sinComas(p.fraccionPreviaExacto), salida: sinComas(p.saldoFraccionesExacto) }); });
     return o;
   };
-  // Liquida con los saldos guardados. Sólo si el pago es de periodos ajenos a los ya pagados parte del saldo de salida;
-  // si comparte periodo (el mismo pago, aunque haya cambiado), se reproduce con el saldo de entrada y el control de
-  // doble pago de aplicarRegistro decide. Así no se cuentan dos veces las fracciones del periodo pagado.
+  // Orden de periodos: por fecha cuando se entienden; si no, por texto.
+  const inicio = s => { const r = rangoPeriodo(s); return r ? r.ini : null; };
+  const fin = s => { const r = rangoPeriodo(s); return r ? r.fin : null; };
+  // Liquida con los saldos guardados. Periodo ya pagado: reproduce con la entrada de ese pago. Periodo nuevo: parte de
+  // la salida del pago más reciente cuyos periodos sean todos anteriores al primero del pago. Así nunca se consumen
+  // dos veces las fracciones de un periodo.
   function liquidarConSaldos(e, guardado) {
     const g = obj(guardado) ? guardado : {};
-    const ok = id => propia(g, id) && obj(g[id]);
+    const base = liquidar(Object.assign({}, e, { fraccionesPrevias: {} }));    // los periodos no dependen del saldo previo
     const mapa = {};
-    Object.keys(g).forEach(id => { if (ok(id) && typeof g[id].entrada === 'string') mapa[id] = g[id].entrada; });
-    let res = liquidar(Object.assign({}, e, { fraccionesPrevias: mapa }));
-    const otros = res.pagos.filter(p => ok(p.id) && g[p.id].huella !== p.huella && typeof g[p.id].salida === 'string' && otroPeriodo(g[p.id].periodos, p)).map(p => p.id);
-    if (!otros.length) return res;
-    otros.forEach(id => { mapa[id] = g[id].salida; });
-    return liquidar(Object.assign({}, e, { fraccionesPrevias: mapa }));
+    base.pagos.forEach(p => {
+      const hist = historial(propia(g, p.id) ? g[p.id] : null);
+      if (!hist.length) return;
+      const pagado = entradaQueCruza(hist, p);
+      if (pagado) { if (typeof pagado.entrada === 'string') mapa[p.id] = pagado.entrada; return; }
+      if (!p.periodos.length || p.periodos.some(y => !inicio(y))) return;   // sin orden posible: aplicarRegistro lo bloquea
+      const desde = p.periodos.map(inicio).sort()[0];
+      const previos = hist.filter(x => periodosDe(x).length && periodosDe(x).every(y => fin(y) && fin(y) < desde) && typeof x.salida === 'string')
+        .sort((x, y) => (periodosDe(x).map(fin).sort().pop() < periodosDe(y).map(fin).sort().pop() ? -1 : 1));
+      if (previos.length) mapa[p.id] = previos[previos.length - 1].salida;
+    });
+    return Object.keys(mapa).length ? liquidar(Object.assign({}, e, { fraccionesPrevias: mapa })) : base;
   }
 
   /* ---------------- estado de cuenta del talento ---------------- */
