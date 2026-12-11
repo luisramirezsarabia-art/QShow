@@ -22,8 +22,12 @@ t('Derecho que no tiene bloquea', () => { const p = params(); p.derechos = ['pro
 t('Sin comisión bloquea', () => { const p = params(); delete p.comision; assert.ok(tit(prep(obraBase(), p)).includes('Falta la comisión de QShow')); });
 t('Comisión 100 bloquea', () => { const p = params(); p.comision = 100; assert.ok(tit(prep(obraBase(), p)).includes('Comisión fuera de rango')); });
 t('Vigencia larga avisa', () => { const p = params(); p.vigencia = 10; const r = prep(obraBase(), p); assert.ok(r.puede); assert.ok(tit(r).includes('Vigencia larga')); });
-t('Editora avisa y entra al checklist', () => { const o = obraBase(); o.autores[0].editora = 'Editora Demo'; const r = prep(o, params()); assert.ok(tit(r).includes('Hay una editora')); assert.ok(r.checklist.some(x => x.includes('edición'))); });
-t('Encargo avisa', () => { const o = obraBase(); o.encargo = true; o.comitente = 'Agencia X'; o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra y música', pct: 100 }]; const p = params(); p.derechos = ['autor']; assert.ok(tit(prep(o, p)).includes('Obra por encargo')); });
+t('Editora avisa y entra al checklist', () => { const o = obraBase(); o.autores[0].editora = 'Editora Demo'; const r0 = prep(o, params()); assert.ok(tit(r0).includes('Falta el contrato de edición')); const p = params(); p.soporte = true; const r = prep(o, p); assert.ok(r.puede); assert.ok(tit(r).includes('Hay una editora')); assert.ok(r.checklist.some(x => x.includes('edición'))); });
+t('Encargo avisa', () => { const o = obraBase(); o.encargo = true; o.comitente = 'Agencia X'; o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra y música', pct: 100 }]; const p = params(); p.derechos = ['autor']; assert.ok(!prep(o, p).puede); p.soporte = true; const r = prep(o, p); assert.ok(tit(r).includes('Obra por encargo')); assert.ok(r.clausulas[2].texto.includes('únicamente la regalía')); assert.ok(!r.resumen[0].includes('siguen siendo tuyos')); });
+t('Sólo autor: no lista grabaciones', () => { const p = params(); p.derechos = ['autor']; const r = prep(obraBase(), p); assert.ok(!r.clausulas[2].texto.includes('Grabaciones')); });
+t('Resumen: comisión más IVA', () => assert.ok(prep(obraBase(), params()).resumen[3].includes('más IVA')));
+t('Aviso art. 196 y testigos', () => { const r = prep(obraBase(), params()); assert.ok(tit(r).includes('Apoderado autorizado por INDAUTOR')); assert.ok(r.clausulas.at(-1).texto.includes('[TESTIGO 1]')); });
+t('Comisión 40 avisa lesión', () => { const p = params(); p.comision = 40; assert.ok(tit(prep(obraBase(), p)).includes('Comisión alta')); });
 t('Intérprete: aviso de irrenunciable', () => assert.ok(tit(prep(obraBase(), params())).includes('Remuneración irrenunciable del intérprete')));
 t('Pendientes en corchetes en el contrato', () => assert.ok(prep(obraBase(), params()).clausulas[0].texto.includes('[RFC]')));
 t('Sin diagnóstico: bloqueo', () => assert.ok(!C.preparar(null, null, params(), hoy).puede));

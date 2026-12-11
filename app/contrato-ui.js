@@ -42,11 +42,11 @@
   const hz = x => `<div class="hz ${x.nivel}"><b>${esc(x.titulo)}</b><p>${esc(x.detalle)}</p>${fund(x.fund)}</div>`;
 
   function armar() {
-    const p = { talento: $('talento').value, derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, facultades: marcados('#facultades') };
+    const p = { talento: $('talento').value, derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, soporte: $('soporte').checked, personaMoral: $('personaMoral').checked, facultades: marcados('#facultades') };
     const r = C.preparar(obra, diag, p);
     const sem = r.puede ? (r.avisos.length ? 'ambar' : 'verde') : 'rojo';
-    const tit = r.puede ? 'Listo para firma' : 'Todavía no se puede firmar';
-    const sub = r.puede ? `${r.avisos.length} aviso(s) a explicar al talento.` : `${r.bloqueos.length} punto(s) impiden firmar.`;
+    const tit = r.puede ? 'Listo para revisión del abogado' : 'Todavía no se puede armar';
+    const sub = r.puede ? `${r.avisos.length} aviso(s) a revisar y explicar al talento.` : `${r.bloqueos.length} punto(s) impiden armar el contrato.`;
     $('res').innerHTML = `<div class="anim">
       <div class="pasos-c"><span class="on">1 Alcance</span><span class="${r.puede ? 'on' : ''}">2 Resumen y firma</span><span id="paso3">3 Validación</span></div>
       <div class="sem ${sem}"><span class="luz"></span><div><h3>${tit}</h3><p>${esc(sub)}</p></div></div>
