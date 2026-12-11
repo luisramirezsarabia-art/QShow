@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿QShow? · Contrato de administración</title>
+<link rel="icon" href="img/qshow-icono.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.pasos-c{display:flex;gap:8px;margin-bottom:16px;font-size:12px;font-weight:700}
+.pasos-c span{padding:6px 12px;border-radius:20px;background:#fff;border:1px solid var(--lin);color:var(--gra-3)}
+.pasos-c span.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.obra-b{display:flex;gap:12px;align-items:center}
+.obra-b .luz{width:16px;height:16px;border-radius:50%;flex:none}
+.chks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:500;color:var(--gra)}
+.chks input{width:auto}
+.chks label.off{opacity:.45}
+.resumen li{margin:8px 0 8px 18px;font-size:14px;line-height:1.5}
+.doc{font-family:Georgia,'Times New Roman',serif;font-size:13.5px;line-height:1.6;color:#1b1d21}
+.doc h3{font-family:var(--f);font-size:15px;text-align:center;margin-bottom:12px}
+.doc p{margin:8px 0;text-align:justify}
+.doc b{font-family:var(--f)}
+.pend{color:#C00000;font-weight:700}
+.firma{border:2px dashed var(--cob);border-radius:10px;padding:14px;margin-top:12px;background:var(--cob-l)}
+.revisor li{list-style:none;display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px}
+.revisor input{width:auto;margin-top:3px}
+.estado{font-weight:800;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/qshow-logo.jpg" alt="¿QShow?"><span class="sep"></span>
+  <div><h1>Contrato de administración</h1><p>Etapa C · Alcance → resumen claro y firma → validación del revisor</p></div>
+  <span class="demo">MVP · Datos ficticios</span>
+</header>
+
+<main>
+<section id="form">
+  <div class="card" id="obraB"></div>
+
+  <div class="card">
+    <h2><span class="n">1</span>Alcance del mandato</h2>
+    <p class="ayuda">Lo define el equipo jurídico. QShow administra y cobra; el talento conserva sus derechos.</p>
+    <label for="talento">Talento que otorga el mandato</label><select id="talento"></select>
+    <label>Derechos que administrará QShow</label>
+    <div class="chks" id="derechos"></div>
+    <div class="g2">
+      <div><label for="territorio">Territorio</label><input id="territorio" value="Todo el mundo"></div>
+      <div><label for="vigencia">Vigencia (años)</label><input id="vigencia" type="number" min="1" value="3"></div>
+    </div>
+    <div class="g2">
+      <div><label for="comision">Comisión de QShow (%)</label><input id="comision" type="number" step="0.5" placeholder="Sobre lo cobrado"></div>
+      <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="exclusiva"> Exclusivo</label></div>
+    </div>
+    <label>Facultades</label>
+    <div class="chks" id="facultades"></div>
+  </div>
+  <button class="btn big" id="armar">Armar contrato</button>
+  <p style="margin-top:10px"><a href="index.html" class="btn l">← Volver al diagnóstico (Etapa B)</a></p>
+</section>
+
+<section id="res"><div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>Aquí aparecerá el contrato.</b><br>Define el alcance y presiona <b>Armar contrato</b>.</p></div></section>
+</main>
+
+<script src="motor.js"></script>
+<script src="contrato.js"></script>
+<script src="contrato-ui.js"></script>
+</body>
+</html>
