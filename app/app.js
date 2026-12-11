@@ -124,7 +124,7 @@
     if (t && typeof t === 'object' && (t.nombreArtistico || t.nombreLegal)) {
       const box = $('talentoA');
       const b = document.createElement('b'); b.textContent = String(t.nombreArtistico || t.nombreLegal);
-      box.append('Talento de la Etapa A: ', b, t.folio ? ` · folio ${String(t.folio)}` : '', '. Captura aquí sus obras.');
+      box.append('Talento dado de alta en la Etapa A: ', b, t.folio ? ` · folio ${String(t.folio)}` : '', '. Captura aquí las obras en que participa como autor, intérprete o productor.');
       box.hidden = false;
     }
   } catch (e) { /* sin alta previa o almacenamiento bloqueado */ }
