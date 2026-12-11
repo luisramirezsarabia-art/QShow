@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const L = QShowLiquidacion;
-  const K = { obra: 'qshow.etapaB.obra', cruce: 'qshow.etapaD.cruce', config: 'qshow.etapaE.config', registro: 'qshow.etapaE.registro' };
+  const K = { obra: 'qshow.etapaB.obra', cruce: 'qshow.etapaD.cruce', config: 'qshow.etapaE.config', registro: 'qshow.etapaE.registro', fracciones: 'qshow.etapaE.fracciones' };
   const leerLS = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const guardarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento local */ } };
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -63,6 +63,13 @@
   if (!obj(config.pactos)) config.pactos = {};
   if (typeof config.iva !== 'string' && typeof config.iva !== 'number') config.iva = '16';
   if (!Array.isArray(config.retenciones) || !config.retenciones.every(obj)) config.retenciones = null;
+  // Saldos de fracciones de pagos ya pagados: { id: { entrada, salida, huella } } (sólo textos decimales).
+  const DEC_OK = /^\d{1,12}(\.\d{1,10})?$/;
+  let fracciones = leerLS(K.fracciones);
+  fracciones = obj(fracciones) ? Object.fromEntries(Object.keys(fracciones).filter(k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && obj(fracciones[k])
+    && DEC_OK.test(String(fracciones[k].entrada)) && DEC_OK.test(String(fracciones[k].salida)) && typeof fracciones[k].huella === 'string')
+    .map(k => [k, { entrada: fracciones[k].entrada, salida: fracciones[k].salida, huella: fracciones[k].huella,
+      periodos: Array.isArray(fracciones[k].periodos) ? fracciones[k].periodos.filter(x => typeof x === 'string').slice(0, 100) : [] }])) : {};
   let registro = leerLS(K.registro);
   registro = obj(registro) ? Object.fromEntries(Object.keys(registro).filter(k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && obj(registro[k])).map(k => [k, registro[k]])) : {};
   let res = null;
@@ -88,11 +95,12 @@
 
   function pintarConfig() {
     const ts = titulares();
-    $('talentos').innerHTML = `<table class="t"><thead><tr><th>Titular</th><th>Comisión %</th><th>Mandato firmado</th><th>Derechos que cubre</th><th>Plazo de pago (días hábiles)</th><th>Vigencia del mandato</th><th>Cuenta validada</th></tr></thead><tbody>${ts.map((t, i) => {
+    $('talentos').innerHTML = `<table class="t"><thead><tr><th>Titular</th><th>Comisión %</th><th>Mandato firmado</th><th>Apoderado (socio de sociedad de gestión)</th><th>Derechos que cubre</th><th>Plazo de pago (días hábiles)</th><th>Vigencia del mandato</th><th>Cuenta validada</th></tr></thead><tbody>${ts.map((t, i) => {
       const c = obj(propio(config.talentos, t.nombre)) ? propio(config.talentos, t.nombre) : {};
       return `<tr data-t="${i}"><td><b>${esc(t.nombre)}</b><br><span class="ayuda" style="margin:0">${esc([...t.tipos].join(', '))}</span></td>
         <td><input data-k="comision" inputmode="decimal" value="${esc(c.comision)}" placeholder="20" aria-label="Comisión de ${esc(t.nombre)}" style="width:80px"></td>
         <td><input type="checkbox" data-k="mandato" ${c.mandato ? 'checked' : ''} aria-label="Mandato firmado de ${esc(t.nombre)}"></td>
+        <td><input data-k="apoderado" value="${esc(c.apoderado)}" placeholder="Sólo si cobra un apoderado" aria-label="Apoderado de ${esc(t.nombre)}" style="width:170px"></td>
         <td style="white-space:nowrap">${['autor', 'interprete', 'productor'].map(d => `<label class="chk" style="margin:0 8px 0 0;display:inline-flex;gap:4px;font-size:12px"><input type="checkbox" data-der="${d}" ${Array.isArray(c.derechos) && c.derechos.includes(d) ? 'checked' : ''} aria-label="${esc(L.TIPOS[d])} en el mandato de ${esc(t.nombre)}">${esc(L.TIPOS[d].split(' ')[0])}</label>`).join('')}</td>
         <td><input data-k="diasPago" inputmode="numeric" value="${esc(c.diasPago)}" placeholder="Cláusula 7a" aria-label="Plazo de pago de ${esc(t.nombre)}" style="width:90px"></td>
         <td style="white-space:nowrap"><input type="date" data-k="vigenciaInicio" value="${esc(c.vigenciaInicio)}" aria-label="Inicio de vigencia del mandato de ${esc(t.nombre)}" style="width:140px"> a <input type="date" data-k="vigenciaFin" value="${esc(c.vigenciaFin)}" aria-label="Fin de vigencia del mandato de ${esc(t.nombre)}" style="width:140px"></td>
@@ -117,6 +125,8 @@
       talentos[t.nombre] = { comision: tr.querySelector('[data-k=comision]').value.trim(), mandato: tr.querySelector('[data-k=mandato]').checked, cuentaValidada: tr.querySelector('[data-k=cuentaValidada]').checked,
         derechos: [...tr.querySelectorAll('[data-der]')].filter(x => x.checked).map(x => x.dataset.der), diasPago: tr.querySelector('[data-k=diasPago]').value.trim(),
         vigenciaInicio: tr.querySelector('[data-k=vigenciaInicio]').value, vigenciaFin: tr.querySelector('[data-k=vigenciaFin]').value };
+      const ap = tr.querySelector('[data-k=apoderado]').value.trim();
+      Object.assign(talentos[t.nombre], { apoderado: ap, viaApoderado: !!ap });
     });
     const pactos = Object.create(null);
     document.querySelectorAll('#pactos input[data-isrc]').forEach(i => { if (i.value.trim()) pactos[i.dataset.isrc] = i.value.trim(); });
@@ -139,7 +149,7 @@
     const nf = L.normalizarCruce(cruce).filas.length;
     if (nf > TOPE.filas) return error(`El cruce trae ${nf} filas; este MVP liquida hasta ${TOPE.filas} por corrida. Divide el cruce por periodo o plataforma.`);
     try {
-      res = L.liquidar({ obra, cruce, talentos: c.talentos, pactos: c.pactos, ivaComision: c.iva, retenciones: c.retenciones });
+      res = L.liquidarConSaldos({ obra, cruce, talentos: c.talentos, pactos: c.pactos, ivaComision: c.iva, retenciones: c.retenciones }, fracciones);
       L.aplicarRegistro(res, registro);
       pintar();
     } catch (e) { res = null; error('No se pudo liquidar: ' + (e && e.message ? e.message : 'error inesperado') + '. Revisa los datos de entrada.'); }
@@ -182,7 +192,7 @@
         ${p.noAdministrado ? `<div class="revs">Fuera del mandato (no administrado): ${f(p.noAdministrado)}${p.cobradoSinMandato ? ` · de ello ya cobrado: ${f(p.cobradoSinMandato)}, a entregar o devolver` : ''}</div>` : ''}
         ${p.porCobrarMandante ? `<div class="revs">Vía apoderado: ${esc(p.porCobrarMandante.nota)} Comisión ${f(p.porCobrarMandante.comision)} + IVA ${f(p.porCobrarMandante.iva)} sobre ${f(p.porCobrarMandante.base)}.</div>` : ''}
         ${p.vence ? `<div class="revs" style="${p.vencido && p.estado !== 'pagado' ? 'color:var(--rojo);font-weight:700' : ''}">Plazo de pago: ${esc(p.vence)} (${esc(p.diasPago)} días hábiles desde el cobro)${p.vencido && p.estado !== 'pagado' ? ' · VENCIDO' : ''}</div>` : ''}
-        <div class="revs">Saldo en fracciones a su favor: ${esc(p.saldoFraccionesExacto)}</div>
+        <div class="revs">${p.fraccionesAplicadas ? `Fracciones acumuladas sumadas al bruto: ${f(p.fraccionesAplicadas)} · ` : ''}Saldo en fracciones a su favor: ${esc(p.saldoFraccionesExacto)}</div>
         ${p.motivos.length ? `<ul class="motivos">${p.motivos.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
         ${p.revisores.length ? `<div class="revs">Revisó: ${p.revisores.map(esc).join(' · ')}</div>` : ''}
         ${p.comprobante ? `<div class="revs">Comprobante: ${esc(p.comprobante)}</div>` : ''}
@@ -217,7 +227,7 @@
       <div class="ec-cab"><div><h3>Estado de cuenta</h3><div class="ayuda" style="margin:0">${esc(ec.talento)} · Obra "${esc(ec.obra)}" · ${esc(new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }))}</div></div><img src="img/qshow-logo.jpg" alt="¿QShow?"></div>
       ${ec.monedas.map(m => `<h4><span class="mon">${esc(m.moneda)}</span>Estado: ${esc(m.estado)}</h4>
         <div class="tabla-w"><table class="t"><thead><tr><th>Concepto</th>${ocultar ? '' : '<th class="m">Participación</th>'}<th class="m">Monto</th></tr></thead><tbody>
-        ${m.renglones.map(r => `<tr><td><b>${esc(r.concepto)}</b><br><span class="ayuda" style="margin:0">${esc(r.detalle)}<br>Del renglón reportado de ${esc(r.totalCubeta)} · fila(s) ${esc(r.filas.join(', '))}${r.fechaCobro ? ' · cobrado el ' + esc(r.fechaCobro) : ''}</span></td>${ocultar ? '' : `<td class="m">${esc(r.participacion)}</td>`}<td class="m">${esc(r.monto)}</td></tr>`).join('') || `<tr><td colspan="${ocultar ? 2 : 3}">Sin cobros confirmados en este periodo.</td></tr>`}
+        ${m.renglones.map(r => `<tr><td><b>${esc(r.concepto)}</b><br><span class="ayuda" style="margin:0">${esc(r.detalle)}<br>${r.totalCubeta ? `Del renglón reportado de ${esc(r.totalCubeta)} · fila(s) ${esc(r.filas.join(', '))}` : ''}${r.fechaCobro ? ' · cobrado el ' + esc(r.fechaCobro) : ''}${r.cobradoPor ? ' · ' + esc(r.cobradoPor) : ''}</span></td>${ocultar ? '' : `<td class="m">${esc(r.participacion)}</td>`}<td class="m">${esc(r.monto)}</td></tr>`).join('') || `<tr><td colspan="${ocultar ? 2 : 3}">Sin cobros confirmados en este periodo.</td></tr>`}
         <tr class="tot"><td${ocultar ? '' : ' colspan="2"'}>Total cobrado a tu favor</td><td class="m">${esc(m.bruto)}</td></tr>
         ${m.deducciones.map(d => `<tr><td${ocultar ? '' : ' colspan="2"'}>Menos: ${esc(d.concepto)}</td><td class="m">${esc(d.monto)}</td></tr>`).join('')}
         <tr class="tot"><td${ocultar ? '' : ' colspan="2"'}>Neto a pagar</td><td class="m">${esc(m.neto)} ${esc(m.moneda)}</td></tr>
@@ -254,6 +264,7 @@
     res.pagos[i] = r.pago;
     registro = Object.assign({}, registro, L.registroDe(res));
     guardarLS(K.registro, registro);
+    if (r.pago.estado === 'pagado') { fracciones = Object.assign({}, fracciones, L.fraccionesDe(res)); guardarLS(K.fracciones, fracciones); }
     pintar(sel, oc);
   });
   addEventListener('afterprint', () => document.body.classList.remove('solo-ec'));
@@ -270,7 +281,7 @@
     if (!cruce) $('res').innerHTML = '<div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>La etapa D todavía no guarda un cruce.</b><br>Carga el cruce de ejemplo para ver la liquidación.</p></div>';
     else liquidar();
   };
-  $('borrarReg').onclick = () => { registro = {}; guardarLS(K.registro, registro); if (res) liquidar(); };
+  $('borrarReg').onclick = () => { registro = {}; guardarLS(K.registro, registro); fracciones = {}; guardarLS(K.fracciones, fracciones); if (res) liquidar(); };
   $('liquidar').onclick = liquidar;
 
   pintarFuentes(); pintarConfig();

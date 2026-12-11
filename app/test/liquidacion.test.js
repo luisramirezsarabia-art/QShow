@@ -276,10 +276,19 @@ t('Fracciones por titular: se calculan exactas y se arrastran al siguiente perio
   const r = res([fila({ monto: '10.0099' })]);
   assert.strictEqual(pago(r, 'Ana Ruiz').fraccionesPeriodoExacto, '0.00594');
   assert.strictEqual(pago(r, 'Beto Lara').fraccionesPeriodoExacto, '0.00396');
-  const prev = L.fraccionesDe(r);
-  const r2 = res([fila({ monto: '10.0099' })], { fraccionesPrevias: prev });
-  assert.strictEqual(pago(r2, 'Ana Ruiz').saldoFraccionesExacto, '0.01188');
-  assert.strictEqual(L.estadoDeCuenta(r2, 'Ana Ruiz').monedas[0].saldoFracciones, '0.01188');
+  // Pagado el periodo 1, su saldo pasa al periodo 2; los centavos completos entran al bruto.
+  let p = L.revisar(pago(r, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago;
+  r.pagos = r.pagos.map(q => q.id === p.id ? p : q);
+  const guardado = L.fraccionesDe(r);
+  assert.deepStrictEqual(Object.keys(guardado), ['ana ruiz|MXN']);
+  const e2 = { obra: obra(), cruce: { moneda: 'MXN', filas: [fila({ monto: '10.0099', periodo: '2026-11' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } };
+  const r2 = L.liquidarConSaldos(e2, guardado);
+  const a2 = pago(r2, 'Ana Ruiz');
+  assert.deepStrictEqual([a2.fraccionesAplicadas, a2.bruto, a2.saldoFraccionesExacto], [1, 601, '0.00188']);
+  assert.ok(L.estadoDeCuenta(r2, 'Ana Ruiz').monedas[0].renglones.some(x => x.concepto === 'Fracciones acumuladas' && x.monto === '0.01'));
+  // Mismo periodo ya pagado: se reproduce igual (no vuelve a sumar su propio saldo)
+  const e1 = { obra: obra(), cruce: { moneda: 'MXN', filas: [fila({ monto: '10.0099' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } };
+  assert.strictEqual(pago(L.liquidarConSaldos(e1, guardado), 'Ana Ruiz').huella, guardado['ana ruiz|MXN'].huella);
 });
 t('Estado de cuenta: cada renglón trae total del renglón de origen, filas y fecha de cobro', () => {
   const r = res([fila({ monto: '100', fechaCobro: '2026-11-06' }), fila({ monto: '50', fechaCobro: '2026-11-06' })]);
@@ -308,21 +317,31 @@ t('Territorio y vigencia del mandato: lo de fuera avisa', () => {
 });
 t('Adaptador de la etapa D (formato 1): sólo liquidable y cobrable; ajustes y parte del titular', () => {
   const d = { formato: '1', liquidable: true, filas: [
-    { id: 'R1-2', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: 100, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, titulares: [{ nombre: 'Ana Ruiz', tipo: 'autor', pct: 60 }, { nombre: 'Beto Lara', tipo: 'autor', pct: 40 }], montoEsParteDelTitular: false },
-    { id: 'R1-3', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: -20, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, titulares: [], montoEsParteDelTitular: false },
-    { id: 'R2-2', derecho: 'fonograma', isrc: 'MX-A12-24-00001', plataforma: 'ANDI Demo', periodo: '2026-T3', monto: 50, moneda: 'MXN', tipoFuente: 'sociedadConexos', cobrable: true, titulares: [{ nombre: 'Ana Ruiz', tipo: 'interprete', pct: null }], montoEsParteDelTitular: true },
+    { id: 'R1-2', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: 60, montoTexto: '60.00', moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, fechaCobro: '2026-11-05', titulares: [{ nombre: 'Ana Ruiz', tipo: 'autor', pct: 60 }], montoEsParteDelTitular: true },
+    { id: 'R1-3', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: -12, montoTexto: '-12', moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, fechaCobro: '2026-11-05', titulares: [{ nombre: 'Ana Ruiz', tipo: 'autor', pct: 60 }], montoEsParteDelTitular: true },
+    { id: 'R1-4', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: 32, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, fechaCobro: '2026-11-05', titulares: [{ nombre: 'Beto Lara', tipo: 'autor', pct: 40 }], montoEsParteDelTitular: true },
+    { id: 'R1-5', derecho: 'autor', iswc: 'T-034.524.680-1', plataforma: 'MLC Demo', periodo: '2026-10', monto: 100, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, fechaCobro: '2026-11-05', titulares: [], montoEsParteDelTitular: false },
+    { id: 'R2-2', derecho: 'fonograma', isrc: 'MX-A12-24-00001', plataforma: 'ANDI Demo', periodo: '2026-T3', monto: 50, moneda: 'MXN', tipoFuente: 'sociedadConexos', cobrable: true, fechaCobro: '2026-11-05', titulares: [{ nombre: 'Ana Ruiz', tipo: 'interprete', pct: null }], montoEsParteDelTitular: true },
+    { id: 'R2-4', derecho: 'fonograma', isrc: 'MX-A12-24-00001', plataforma: 'ANDI Demo', periodo: '2026-T3', monto: 70, moneda: 'MXN', tipoFuente: 'sociedadConexos', cobrable: true, titulares: [{ nombre: 'Ana Ruiz', tipo: 'interprete', pct: null }], montoEsParteDelTitular: true },
     { id: 'R2-3', derecho: 'autor', iswc: 'T-034.524.680-1', plataforma: 'Sociedad Demo', periodo: '2026-T3', monto: 999, moneda: 'MXN', tipoFuente: 'sociedad', cobrable: false, titulares: [] }
   ] };
   const n = L.normalizarCruce(d);
-  assert.strictEqual(n.filas.length, 3);
+  assert.strictEqual(n.filas.length, 6);
   const r = L.liquidar({ obra: obra(), cruce: d, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
   const a = pago(r, 'Ana Ruiz');
-  assert.strictEqual(a.bruto, 4800 + 5000);   // (100 - 20) × 60 % reproducción + 50 de su parte de intérprete
+  assert.strictEqual(a.bruto, 4800 + 5000);   // 60 - 12 de su parte de autor + 50 de intérprete
+  assert.strictEqual(a.porCobrar, 7000);       // sin fecha de cobro: por cobrar, sin comisión
   assert.strictEqual(pago(r, 'Beto Lara').bruto, 3200);
+  assert.ok(r.rechazadas.some(x => x.fila === 'R1-5' && /parteDelTitular/.test(x.motivo)));
+  assert.ok(r.alertas.some(x => x.titulo === 'Montos numéricos de la etapa D'));
   assert.ok(r.resumen[0].cuadra);
   const no = L.liquidar({ obra: obra(), cruce: Object.assign({}, d, { liquidable: false }), talentos: {} });
   assert.ok(no.alertas.some(x => x.titulo === 'Cruce de la etapa D no liquidable')); assert.strictEqual(no.pagos.length, 0);
   const neg = L.liquidar({ obra: obra(), cruce: { formato: '1', liquidable: true, filas: [d.filas[1]] }, talentos: {} });
+  const fl = L.liquidar({ obra: obra(), cruce: { formato: '1', liquidable: true, filas: [Object.assign({}, d.filas[0], { montoTexto: '', monto: 1e-7 }), Object.assign({}, d.filas[2], { montoTexto: '32.123456789012' })] }, talentos: {} });
+  assert.strictEqual(fl.rechazadas.length, 0);
+  assert.strictEqual(fl.resumen[0].totalExacto, '32.123456889');
+  assert.ok(fl.alertas.some(x => x.titulo === 'Montos truncados a 10 decimales' && /excedente 0\.000000000012\./.test(x.detalle)));
   assert.strictEqual(neg.ajustes.length, 1); assert.strictEqual(neg.pagos.length, 0);
   assert.strictEqual(L.aUnidades('-5'), null);   // el formato propio sigue sin aceptar negativos
 });
@@ -332,6 +351,7 @@ t('Revisión de código: fracciones sólo de lo cobrado por QShow; saldo previo 
   const r = res([fila({ monto: '10.0099', receptor: 'apoderado' })], { talentos: via });
   assert.strictEqual(pago(r, 'Ana Ruiz').saldoFraccionesExacto, '0.00');
   assert.ok(!('ana ruiz|MXN' in L.fraccionesDe(r)));
+  assert.strictEqual(pago(r, 'Ana Ruiz').fraccionesAplicadas, 0);
   const r2 = res([fila({ monto: '100' })], { fraccionesPrevias: { 'ana ruiz|MXN': 'abc' } });
   assert.ok(r2.alertas.some(a => /Saldo de fracciones previo no válido/.test(a.titulo)));
   const mx = { 'Ana Ruiz': talento({ territorio: 'México y Estados Unidos' }), 'Beto Lara': talento() };
@@ -345,6 +365,50 @@ t('Revisión de código: fracciones sólo de lo cobrado por QShow; saldo previo 
   const venc = res([fila({ monto: '100', fechaCobro: '2026-11-06' })], { talentos: { 'Ana Ruiz': talento({ diasPago: '5' }), 'Beto Lara': talento() }, hoy: '2026-12-11' });
   let p = L.revisar(pago(venc, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago;
   assert.deepStrictEqual([p.vencido, p.pagadoTarde], [false, true]);
+});
+t('Tercera pasada: sin mandato en renglón mixto, apoderado sin derechos, estado de cuenta del apoderado, plazo y citas', () => {
+  // 1: mandato de autor; QShow cobró también la parte de intérprete
+  const r = res([fila({ monto: '100' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '40', uso: 'puesta_a_disposicion', beneficiario: 'interprete' })], { talentos: { 'Ana Ruiz': talento({ derechos: ['autor'] }), 'Beto Lara': talento() } });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.estado, 'por_revisar'); assert.strictEqual(a.cobradoSinMandato, 4000);
+  assert.ok(r.alertas.some(x => x.nivel === 'rojo' && x.titulo === 'Dinero cobrado sin mandato: Ana Ruiz (MXN)'));
+  assert.ok(r.alertas.some(x => x.nivel === 'ambar' && /se trata como gestión sin mandato/.test(x.detalle)));
+  // 7: apoderado con derechos vacíos: motivo y no pierde la comisión en silencio
+  const vacio = res([fila({ monto: '100', receptor: 'apoderado' })], { talentos: { 'Ana Ruiz': talento({ mandato: false, viaApoderado: true, derechos: [] }) } });
+  assert.ok(pago(vacio, 'Ana Ruiz').motivos.some(m => /no indica qué derechos cubre/.test(m)));
+  // 8: estado de cuenta vía apoderado
+  const via = res([fila({ monto: '1000', receptor: 'apoderado' })], { talentos: { 'Ana Ruiz': talento({ mandato: false, viaApoderado: true, apoderado: 'Juan Pérez', derechos: ['autor'] }) } });
+  const ec = L.estadoDeCuenta(via, 'Ana Ruiz');
+  assert.strictEqual(ec.monedas[0].renglones[0].cobradoPor, 'cobrado por Juan Pérez');
+  assert.strictEqual(ec.monedas[0].deducciones.length, 0);
+  assert.ok(/cláusula tercera bis/.test(ec.rendicion));
+  assert.deepStrictEqual([ec.monedas[0].porCobrarMandante.comision, ec.monedas[0].porCobrarMandante.iva], ['120.00', '19.20']);
+  // 6 y 10: citas
+  assert.ok(/art\. 362/.test(L.FUNDAMENTOS.plazo.texto) && /supletoriamente/.test(L.FUNDAMENTOS.plazo.cita));
+  assert.ok(/273/.test(L.FUNDAMENTOS.cuentas.cita));
+  assert.ok(/^\(Fragmento\)/.test(L.FUNDAMENTOS.gestion.texto));
+  assert.ok(/área geográfica/.test(L.RETENCIONES_BASE[0].nota) && /UMA/.test(L.RETENCIONES_BASE[0].nota));
+  // 5: cuadre con el nuevo tope de fracciones
+  assert.ok(res([fila({ monto: '0.019' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '0.0333' })]).resumen[0].cuadra);
+});
+t('Fracciones encadenadas con el registro: el periodo nuevo se paga; un cambio en el periodo pagado se bloquea sin doble conteo', () => {
+  const ent = (periodo, extra) => ({ obra: obra(), cruce: { moneda: 'MXN', filas: [fila({ monto: '10.0099', periodo })] }, talentos: { 'Ana Ruiz': talento(extra) } });
+  const pagarAna = r => { let p = L.revisar(pago(r, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago; r.pagos = r.pagos.map(q => q.id === p.id ? p : q); return r; };
+  let fr = {}, reg = {};
+  const r1 = pagarAna(L.aplicarRegistro(L.liquidarConSaldos(ent('2026-10'), fr), reg));
+  reg = Object.assign({}, reg, L.registroDe(r1)); fr = Object.assign({}, fr, L.fraccionesDe(r1));
+  // Periodo 2: no lo bloquea el comprobante del periodo 1 y parte del saldo de salida
+  const r2 = L.aplicarRegistro(L.liquidarConSaldos(ent('2026-11'), fr), reg);
+  const a2 = pago(r2, 'Ana Ruiz');
+  assert.deepStrictEqual([a2.estado, a2.bruto, a2.saldoFraccionesExacto], ['por_revisar', 601, '0.00188']);
+  pagarAna(r2); reg = Object.assign({}, reg, L.registroDe(r2)); fr = Object.assign({}, fr, L.fraccionesDe(r2));
+  // Periodo 3: la cadena sigue
+  assert.strictEqual(pago(L.aplicarRegistro(L.liquidarConSaldos(ent('2026-12'), fr), reg), 'Ana Ruiz').saldoFraccionesExacto, '0.00782');
+  // Cambio de comisión en el periodo 2 ya pagado: se reproduce con su saldo de entrada y se bloquea (sin sumar de nuevo)
+  const r2b = L.aplicarRegistro(L.liquidarConSaldos(ent('2026-11', { comision: '25' }), fr), reg);
+  const b = pago(r2b, 'Ana Ruiz');
+  assert.deepStrictEqual([b.estado, b.bruto, b.fraccionPreviaExacto], ['pendiente', 601, '0.00594']);
+  assert.ok(b.motivos.some(m => /Ya se marcó un pago anterior/.test(m)));
 });
 /* ---------- estado de cuenta ---------- */
 t('Estado de cuenta: ocultar porcentajes no muestra % ni comisión desglosada', () => {

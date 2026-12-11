@@ -8,8 +8,12 @@
       traduce con desdeCruceD(). Sólo se liquida si liquidable === true, y sólo las filas con cobrable === true
       (cobrado = cobrable). derecho 'autor' → obra; 'fonograma' → grabación. Si los titulares de una fila de
       fonograma son sólo el intérprete o sólo el productor, la fila paga únicamente esa parte (beneficiario). Si
-      montoEsParteDelTitular === true con un solo titular, el monto entero es de ese titular. Los ajustes negativos
-      se compensan dentro de su mismo renglón (cubeta).
+      montoEsParteDelTitular === true con un solo titular, el monto entero es de ese titular; en filas de autor es
+      obligatorio (si no, se rechaza). Sólo se da por cobrada la fila con fechaCobro (AAAA-MM-DD). Se usa montoTexto
+      si viene; un monto numérico o con más de 10 decimales se trunca a 10 y se avisa del excedente. Los ajustes
+      negativos se compensan dentro de su mismo renglón (cubeta).
+      Limitación: la etapa D todavía no genera filas con receptor 'apoderado'; lo que cobra el apoderado de un socio
+      de sociedad de gestión se captura en el formato propio (B).
 
    B) Formato propio, mínimo (también se acepta el arreglo de filas solo):
    {
@@ -63,10 +67,10 @@
     art133: { cita: 'LFDA, art. 133', texto: 'Una vez que un fonograma haya sido introducido legalmente a cualquier circuito comercial, ni los artistas intérpretes o ejecutantes, ni los productores de fonogramas podrán oponerse a su comunicación directa al público, siempre y cuando los usuarios que lo utilicen con fines de lucro efectúen el pago correspondiente a aquéllos. A falta de acuerdo entre las partes, el pago de sus derechos se efectuará por partes iguales.' },
     irrenunciable: { cita: 'LFDA, art. 117 bis', texto: 'Tanto el artista intérprete o el ejecutante, tiene el derecho irrenunciable a percibir una remuneración por el uso o explotación de sus interpretaciones o ejecuciones que se hagan con fines de lucro directo o indirecto, por cualquier medio, comunicación pública o puesta a disposición.' },
     productor: { cita: 'LFDA, art. 131 bis', texto: 'Los productores de fonogramas tienen el derecho a percibir una remuneración por el uso o explotación de sus fonogramas que se hagan con fines de lucro directo o indirecto, por cualquier medio o comunicación pública o puesta a disposición.' },
-    cuentas: { cita: 'Código de Comercio, art. 298; supletoriamente, Código Civil Federal, arts. 2569 y 2570', texto: 'Síntesis: el mandato de la etapa C se reputa comisión mercantil, y el comisionista rinde cuenta de su encargo conforme al Código de Comercio (⚖️ VALIDAR). Supletoriamente: el mandatario está obligado a dar al mandante cuentas exactas de su administración, conforme al convenio, si lo hubiere; no habiéndolo, cuando el mandante lo pida, y en todo caso al fin del contrato (CCF 2569); y tiene obligación de entregar al mandante todo lo que haya recibido en virtud del poder (CCF 2570).' },
+    cuentas: { cita: 'Código de Comercio, arts. 273 y 298; supletoriamente, Código Civil Federal, arts. 2569 y 2570', texto: 'Síntesis: el mandato de la etapa C se reputa comisión mercantil (Código de Comercio, art. 273), y el comisionista rinde cuenta de su encargo conforme al Código de Comercio (⚖️ VALIDAR). Supletoriamente: el mandatario está obligado a dar al mandante cuentas exactas de su administración, conforme al convenio, si lo hubiere; no habiéndolo, cuando el mandante lo pida, y en todo caso al fin del contrato (CCF 2569); y tiene obligación de entregar al mandante todo lo que haya recibido en virtud del poder (CCF 2570).' },
     entrega: { cita: 'Código Civil Federal, art. 2570', texto: 'El mandatario tiene obligación de entregar al mandante todo lo que haya recibido en virtud del poder.' },
-    plazo: { cita: 'Código de Comercio, art. 298; Código Civil Federal, art. 2572', texto: 'Síntesis: el plazo de entrega es el pactado en la cláusula séptima (⚖️ VALIDAR CCom 298). El mandatario debe pagar los intereses de las sumas que pertenezcan al mandante y que haya distraído de su objeto e invertido en provecho propio, desde la fecha de inversión; así como los de las cantidades en que resulte alcanzado, desde la fecha en que se constituyó en mora (CCF 2572).' },
-    gestion: { cita: 'Código Civil Federal, arts. 1896, 1902, 1904 y 1906', texto: 'El que sin mandato y sin estar obligado a ello se encarga de un asunto de otro, debe obrar conforme a los intereses del dueño del negocio (1896). El gestor, tan pronto como sea posible, debe dar aviso de su gestión al dueño y esperar su decisión, a menos que haya peligro en la demora (1902). No tiene derecho de cobrar retribución por el desempeño de la gestión (1904). La ratificación pura y simple del dueño del negocio, produce todos los efectos de un mandato (1906).' },
+    plazo: { cita: 'Código de Comercio, art. 298; supletoriamente, Código Civil Federal, art. 2572', texto: 'Síntesis: el plazo de entrega es el pactado en la cláusula séptima; el atraso genera intereses por morosidad (Código de Comercio, art. 298; tasa legal, art. 362 ⚖️ VALIDAR). Supletoriamente: el mandatario debe pagar los intereses de las sumas que pertenezcan al mandante y que haya distraído de su objeto e invertido en provecho propio, desde la fecha de inversión; así como los de las cantidades en que resulte alcanzado, desde la fecha en que se constituyó en mora (CCF 2572).' },
+    gestion: { cita: 'Código Civil Federal, arts. 1896, 1902, 1904 y 1906', texto: '(Fragmento) El que sin mandato y sin estar obligado a ello se encarga de un asunto de otro, debe obrar conforme a los intereses del dueño del negocio (1896). El gestor, tan pronto como sea posible, debe dar aviso de su gestión al dueño y esperar su decisión, a menos que haya peligro en la demora (1902). No tiene derecho de cobrar retribución por el desempeño de la gestión (1904). La ratificación pura y simple del dueño del negocio, produce todos los efectos de un mandato (1906).' },
     pagoTercero: { cita: 'Código Civil Federal, arts. 2073 y 2074', texto: 'El pago debe hacerse al mismo acreedor o a su representante legítimo (2073). El pago hecho a un tercero extinguirá la obligación, si así se hubiere estipulado o consentido por el acreedor, y en los casos en que la ley lo determine expresamente (2074).' },
     comPublica: { cita: 'LFDA, art. 27, fr. II, inciso d)', texto: 'Síntesis: la comunicación pública que el titular puede autorizar o prohibir incluye la puesta a disposición del público de sus obras, de tal forma que los miembros del público puedan acceder a estas obras desde el lugar y en el momento que cada uno de ellos elija.' },
     transmision: { cita: 'LFDA, art. 27, fr. III', texto: 'Síntesis: el titular puede autorizar o prohibir la transmisión pública o radiodifusión de sus obras, en cualquier modalidad, incluida la transmisión o retransmisión.' },
@@ -92,7 +96,7 @@
   // Criterio de la contadora (dictamen gabyr, 11-dic-2026): retiene el pagador original (persona moral mexicana), no QShow,
   // si el mandato es real y el CFDI de retención sale a nombre del talento. Activar un renglón sólo si el contador lo instruye.
   const RETENCIONES_BASE = [
-    { id: 'isr', nombre: 'Retención de ISR', tasa: '', base: 'bruto', activa: false, nota: '⚖️ VALIDAR con contador. La hace el pagador mexicano persona moral; la tasa depende del régimen del talento (LISR arts. 106, 113-J, 142 y 145). Pagador extranjero: no hay retención mexicana. La exención de LISR art. 93 fr. XXIX llega sólo hasta veinte salarios mínimos generales elevados al año, y sólo por permitir la publicación de obras escritas o la reproducción en serie de grabaciones de obras musicales del propio autor, cuyos ejemplares se enajenan al público, con el comprobante fiscal del autor; no cubre la prestación de servicios (streaming, comunicación pública) ni al intérprete.' },
+    { id: 'isr', nombre: 'Retención de ISR', tasa: '', base: 'bruto', activa: false, nota: '⚖️ VALIDAR con contador. La hace el pagador mexicano persona moral; la tasa depende del régimen del talento (LISR arts. 106, 113-J, 142 y 145). Pagador extranjero: no hay retención mexicana. La exención de LISR art. 93 fr. XXIX llega sólo hasta veinte salarios mínimos generales del área geográfica que corresponda al contribuyente, elevados al año (referencia que hoy se lee en UMA, DOF 27-01-2016 ⚖️ VALIDAR), y sólo por permitir la publicación de obras escritas o la reproducción en serie de grabaciones de obras musicales del propio autor, cuyos ejemplares se enajenan al público, con el comprobante fiscal del autor; no cubre la prestación de servicios (streaming, comunicación pública) ni al intérprete.' },
     { id: 'iva_ret', nombre: 'Retención de IVA', tasa: '', base: 'bruto', activa: false, noModelada: true, nota: '⚖️ VALIDAR con contador. No se calcula en este MVP: su base es el IVA trasladado sobre la regalía, no el bruto (LIVA art. 1-A fr. II a; RLIVA art. 3). El autor puede estar exento (LIVA art. 15 fr. XVI, inciso b): sólo si la obra está inscrita en el Registro Público del Derecho de Autor; y el inciso c), numeral 2, excluye la explotación en actividades empresariales distintas a la enajenación al público o en la prestación de servicios). El intérprete no tiene esa exención.' },
     { id: 'extranjero', nombre: 'Impuesto retenido en el extranjero (informativo)', tasa: '', base: 'bruto', activa: false, informativo: true, nota: '⚖️ VALIDAR. Informativo: no se descuenta aquí. Lo retiene el pagador extranjero antes de enviar el dinero, así que el monto reportado ya llega neto. Acreditamiento: LISR art. 5, con constancia a nombre del talento.' }
   ];
@@ -121,6 +125,22 @@
     if (!m || (m[1] && !conSigno)) return null;
     const u = BigInt(m[2]) * ESC + BigInt((m[3] || '').padEnd(DEC, '0'));
     return m[1] ? -u : u;
+  }
+  // Número de JavaScript → texto decimal sin notación exponencial (1e-7 → "0.0000001").
+  function aDecimal(v) {
+    if (typeof v !== 'number') return txt(v);
+    if (!isFinite(v)) return '';
+    const s = String(v), m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/i.exec(s);
+    if (!m) return s;
+    const dig = m[2] + (m[3] || ''), pos = m[2].length + Number(m[4]);
+    if (pos <= 0) return m[1] + '0.' + '0'.repeat(-pos) + dig;
+    if (pos >= dig.length) return m[1] + dig + '0'.repeat(pos - dig.length);
+    return m[1] + dig.slice(0, pos) + '.' + dig.slice(pos);
+  }
+  // Monto con más de 10 decimales: se trunca a 10 y se informa el excedente (no se rechaza la fila).
+  function truncarMonto(v) {
+    const s = aDecimal(v), m = /^(-?\d{1,12})\.(\d{11,})$/.exec(s);
+    return m ? { texto: m[1] + '.' + m[2].slice(0, DEC), excedente: '0.' + '0'.repeat(DEC) + m[2].slice(DEC) } : { texto: s, excedente: '' };
   }
   function motivoMonto(v) {
     const s = String(v == null ? '' : v).trim();
@@ -229,10 +249,13 @@
         else motivoRechazo = 'La etapa D indica que el monto ya es la parte de un titular, pero no dice de cuál (uno solo)';
       }
       if (f.derecho !== 'autor' && f.derecho !== 'fonograma') motivoRechazo = motivoRechazo || 'La etapa D no indica si la fila es de la obra o de la grabación';
+      if (f.derecho === 'autor' && f.montoEsParteDelTitular !== true) motivoRechazo = motivoRechazo || 'La etapa D no confirma si el monto es la parte del titular o el total de la obra: márcalo en el reporte (parteDelTitular) antes de liquidar';
+      const texto = typeof f.montoTexto === 'string' && f.montoTexto.trim() ? f.montoTexto.trim() : '';
       return {
         isrc: txt(f.isrc), iswc: txt(f.iswc), titulo: txt(f.titulo), plataforma: txt(f.plataforma), periodo: txt(f.periodo), territorio: txt(f.territorio),
-        monto: typeof f.monto === 'number' ? String(f.monto) : txt(f.monto), moneda: txt(f.moneda), ajuste: true,
-        derecho: fon ? 'fonograma' : 'obra', uso: USO_FUENTE[f.tipoFuente] || 'sin_especificar', cobrado: true,
+        monto: texto || aDecimal(f.monto), montoNumerico: !texto && typeof f.monto === 'number', moneda: txt(f.moneda), ajuste: true,
+        derecho: fon ? 'fonograma' : 'obra', uso: USO_FUENTE[f.tipoFuente] || 'sin_especificar',
+        cobrado: !!aFecha(f.fechaCobro), fechaCobro: txt(f.fechaCobro),
         receptor: 'qshow', beneficiario, titular, origen: txt(f.id), motivoRechazo
       };
     });
@@ -412,12 +435,15 @@
     const iswcObra = limpiar(obra && obra.iswc), tituloObra = norm(obra && obra.titulo);
 
     /* 1. Filas → cubetas (mismo derecho, identificador, uso, plataforma, periodo, cobro, receptor, beneficiario y fecha) */
-    const rechazadas = [], porTitulo = [];
+    const rechazadas = [], porTitulo = [], truncados = [], numericos = [];
     const cubetas = new Map();
     cruce.filas.forEach((f, i) => {
       const moneda = (txt(f.moneda) || cruce.moneda).toUpperCase();
-      const u = aUnidades(f.monto, f.ajuste === true);
+      const mt = truncarMonto(f.monto);
+      const u = aUnidades(mt.texto, f.ajuste === true);
       const fila = txt(f.origen) || String(i + 1);
+      if (u !== null && mt.excedente) truncados.push(`fila ${fila}: excedente ${mt.excedente}`);
+      if (u !== null && f.montoNumerico === true) numericos.push(fila);
       const base = { fila, titulo: txt(f.titulo), plataforma: txt(f.plataforma), periodo: txt(f.periodo), monto: txt(f.monto) };
       const receptor = propia(RECEPTORES, norm(f.receptor)) ? norm(f.receptor) : (txt(f.receptor) ? null : 'qshow');
       const fechaCobro = txt(f.fechaCobro);
@@ -446,6 +472,8 @@
       const c = cubetas.get(clave); c.unidades += u; c.filas.push(fila);
     });
     if (rechazadas.length) alerta('rojo', `${rechazadas.length} fila(s) del cruce rechazadas`, 'No entran a la liquidación hasta corregirlas: ' + rechazadas.map(r => `fila ${r.fila} (${r.motivo})`).join('; ') + '.');
+    if (truncados.length) alerta('ambar', 'Montos truncados a 10 decimales', 'El motor trabaja con 10 decimales exactos; se descartó el excedente, que no llega a una diezmilmillonésima: ' + truncados.join('; ') + '.');
+    if (numericos.length) alerta('ambar', 'Montos numéricos de la etapa D', `Filas ${numericos.join(', ')}: el monto llegó como número y no como texto (montoTexto), así que pudo perder precisión al exportarse. Confírmalo contra el reporte original.`);
     if (porTitulo.length) alerta('ambar', 'Filas identificadas sólo por título', `Filas ${porTitulo.join(', ')}: no traen ISWC; se asignaron a la obra por coincidencia de título. Confírmalo con el reporte.`);
 
     // Ajustes negativos sin cobro que compensar en su mismo renglón: no se liquidan.
@@ -455,7 +483,7 @@
 
     /* 2. Reparto de cada cubeta, truncado al centavo */
     const monedas = {}, lineas = [], sinRepartir = [];
-    const M = m => (monedas[m] = monedas[m] || { moneda: m, unidades: 0n, cobradoU: 0n, porCobrarU: 0n, repartido: 0n, sinRepartir: 0n, fraccionU: 0n, cubetas: 0n });
+    const M = m => (monedas[m] = monedas[m] || { moneda: m, unidades: 0n, cobradoU: 0n, porCobrarU: 0n, repartido: 0n, sinRepartir: 0n, fraccionU: 0n, cubetas: 0n, limite: 0n });
     const totalFilas = {};
     cubetas.forEach(c => { totalFilas[c.moneda] = (totalFilas[c.moneda] || 0n) + c.unidades; });
     cubetas.forEach(c => {
@@ -471,19 +499,21 @@
       const cent = c.unidades / CENT;
       let asignado = R(0n, 1n), suma = 0n;
       rep.P.forEach(p => {
-        const monto = parte(cent, p.r);
-        const fraccion = parte(c.unidades, p.r) - monto * CENT;   // lo que se queda en fracciones de este titular (exacto)
+        const exacto = parte(c.unidades, p.r);                   // parte exacta del titular, truncada a la unidad interna
+        const monto = exacto / CENT;                               // truncada al centavo
+        const fraccion = exacto - monto * CENT;                    // lo que se queda en fracciones de este titular
         asignado = radd(asignado, p.r); suma += monto;
         lineas.push({ moneda: c.moneda, nombre: p.nombre, clave: norm(p.nombre), tipo: p.tipo, rol: p.rol, r: p.r, pct: rTexto(p.r), fuente: p.fuente, legal: !!p.legal, editora: p.editora || '',
           concepto: c.etiqueta, plataforma: c.plataforma, periodo: c.periodo, territorio: c.territorio, uso: c.uso, cobrado: c.cobrado, receptor: c.receptor, fechaCobro: c.fechaCobro,
           centavos: monto, fraccionU: fraccion, cubetaCentavos: cent, filas: c.filas.slice() });
       });
       const resto = rsub(R(1n, 1n), asignado);
-      const sr = resto.n > 0n ? parte(cent, resto) : 0n;
+      const sr = resto.n > 0n ? parte(c.unidades, resto) / CENT : 0n;
       if (sr > 0n || (rep.motivo && !rep.P.length)) sinRepartir.push({ moneda: c.moneda, concepto: c.etiqueta, plataforma: c.plataforma, periodo: c.periodo, uso: c.uso, cobrado: c.cobrado, centavos: sr, motivo: rep.motivo || 'Parte sin titular capturado.', fund: rep.fund || [], filas: c.filas.slice() });
       else if (rep.motivo) alerta('ambar', `${c.etiqueta}: reparto incompleto`, rep.motivo, rep.fund);
       mo.repartido += suma; mo.sinRepartir += sr;
       mo.fraccionU += c.unidades - (suma + sr) * CENT;
+      mo.limite += BigInt(rep.P.length + 1) * CENT;               // cada truncado pierde menos de un centavo
       if (rep.aviso) alerta('ambar', `${c.etiqueta}: pacto simbólico del intérprete`, rep.aviso, [F.irrenunciable]);
       if (rep.supletorio && rep.P.length) alerta('ambar', `${c.etiqueta}: reparto supletorio`, 'Se repartió por partes iguales entre intérprete y productor porque no hay pacto capturado para comunicación pública (LFDA, art. 133). Si lo hay, captúralo.', [F.art133]);
       if (c.ref === 'obra' && obra.encargo && c.uso === 'puesta_a_disposicion' && rep.P.length) alerta('ambar', 'Obra por encargo: streaming tratado como comunicación pública', 'La puesta a disposición en línea se trata como comunicación pública (LFDA, art. 27, fr. II, inciso d), por lo que el autor conserva su regalía. Es un criterio debatible: confírmalo con el contrato de encargo. ⚖️ VALIDAR', [F.comPublica, F.encargo]);
@@ -515,7 +545,7 @@
       p.avisos.forEach(a => alerta('ambar', `${p.nombre} (${p.moneda}): ${a.titulo}`, a.detalle, a.fund));
       if (p.cobradoSinMandato > 0) alerta('rojo', `Dinero cobrado sin mandato: ${p.nombre} (${p.moneda})`,
         `QShow recibió ${fmt(p.cobradoSinMandato)} ${p.moneda} que corresponden a ${p.nombre} sin mandato que la faculte a cobrarlos. No es ingreso de QShow ni causa comisión (CCF 1904). Hay que avisar al titular y esperar su decisión (CCF 1902): si ratifica, surte efectos de mandato (CCF 1906); si no, se devuelve al pagador, porque el pago debe hacerse al acreedor o a su representante (CCF 2073 y 2074). ⚖️ VALIDAR`, [F.gestion, F.pagoTercero]);
-      if (p.vencido) alerta('rojo', `Plazo de pago vencido: ${p.nombre} (${p.moneda})`, `El plazo de ${p.diasPago} días hábiles de la cláusula séptima venció el ${p.vence}. Paga y registra el comprobante; el atraso puede generar intereses (CCF 2572). ⚖️ VALIDAR`, [F.plazo], p.id);
+      if (p.vencido) alerta('rojo', `Plazo de pago vencido: ${p.nombre} (${p.moneda})`, `El plazo de ${p.diasPago} días hábiles de la cláusula séptima venció el ${p.vence}. Paga y registra el comprobante: el atraso genera intereses por morosidad (Código de Comercio, art. 298; tasa legal, art. 362 ⚖️ VALIDAR; supletoriamente, CCF 2572).`, [F.plazo], p.id);
     });
     const sinPlazo = lista.filter(p => p.faltaPlazo).map(p => p.nombre);
     if (sinPlazo.length) alerta('ambar', 'Sin plazo de pago capturado', `${[...new Set(sinPlazo)].join(', ')}: captura los días hábiles de la cláusula séptima del contrato para vigilar el vencimiento.`, [F.plazo]);
@@ -529,7 +559,7 @@
       // Cuadre con fuentes independientes: renglones de los talentos, total de filas aceptadas y tope de fracciones.
       const enRenglones = lineas.filter(l => l.moneda === m.moneda).reduce((t, l) => t + l.centavos, 0n);
       const cuadra = enRenglones === m.repartido && totalFilas[m.moneda] === m.unidades &&
-        (enRenglones + m.sinRepartir) * CENT + m.fraccionU === totalFilas[m.moneda] && m.fraccionU >= 0n && m.fraccionU < m.cubetas * 2n * CENT;
+        (enRenglones + m.sinRepartir) * CENT + m.fraccionU === totalFilas[m.moneda] && m.fraccionU >= 0n && m.fraccionU < m.limite;
       if (!cuadra) alerta('rojo', `${m.moneda}: no cuadra`, 'La suma de lo repartido, lo sin repartir y las fracciones no es igual al total reportado.');
       return {
         moneda: m.moneda, totalExacto: fmtExacto(m.unidades), totalCentavos: num(m.unidades / CENT),
@@ -584,18 +614,27 @@
     const delApoderado = p.lineas.filter(l => via && l.receptor === 'apoderado' && cubre(l));
     const cobradas = admin.filter(l => l.cobrado), porCobrar = admin.filter(l => !l.cobrado);
     const sum = arr => arr.reduce((s, l) => s + l.centavos, 0n);
-    const bruto = sum(cobradas);
+    const brutoLineas = sum(cobradas);
+    // Fracciones: las del periodo (sólo lo que QShow cobró y administra) más el saldo previo; los centavos completos
+    // entran al bruto como renglón "Fracciones acumuladas" y sólo se arrastra el resto.
+    const fracPeriodo = cobradas.reduce((s, l) => s + l.fraccionU, 0n);
+    const fracTotal = fracPeriodo + fraccionPrevia;
+    const fracCent = cobradas.length ? fracTotal / CENT : 0n;
+    const bruto = brutoLineas + fracCent;
+    const cobradoFuera = sum(fuera.filter(l => l.cobrado));
     const noCubre = () => [...new Set(fuera.map(l => TIPOS[l.tipo].toLowerCase()))].join(' ni ');
 
-    if ((mand || via) && !derechos.length && deQShow.length) motivos.push('El mandato no indica qué derechos cubre (autor, intérprete o productor): no se administra nada hasta capturarlos.');
+    if ((mand || via) && !derechos.length && (deQShow.length || p.lineas.some(l => l.receptor === 'apoderado'))) motivos.push('El mandato no indica qué derechos cubre (autor, intérprete o productor): no se administra nada hasta capturarlos.');
     else if (!admin.length && fuera.length) motivos.push(mand ? `El mandato no cubre ${noCubre()}: esa parte no se administra.` : via ? 'Cobra un apoderado: QShow no tiene mandato de cobro y no puede pagar lo que recibió.' : 'Sin mandato firmado y validado (etapa C) que faculte a QShow a cobrar por este titular.');
-    else if (admin.length && fuera.length) avisos.push({ titulo: 'parte fuera del mandato', detalle: `El mandato no cubre ${noCubre()} (${fmt(sum(fuera))} ${p.moneda}): esa parte no se administra, pero no detiene el pago de lo mandatado.`, fund: [F.cuentas] });
+    else if (admin.length && fuera.length) avisos.push({ titulo: 'parte fuera del mandato', detalle: cobradoFuera > 0n
+      ? `QShow recibió ${fmt(cobradoFuera)} ${p.moneda} que el mandato no cubre (${noCubre()}): se trata como gestión sin mandato (ver alerta roja); no detiene el pago de lo mandatado.`
+      : `El mandato no cubre ${noCubre()} (${fmt(sum(fuera))} ${p.moneda}, aún sin cobrar): esa parte no se administra, pero no detiene el pago de lo mandatado.`, fund: [F.cuentas, F.gestion] });
 
     const comPpm = mand || via ? aPpm(t.comision) : null;
     const okCom = comPpm !== null && comPpm > 0n && comPpm < PPM;
     if (admin.length) {
       if (!t.cuentaValidada) motivos.push('La cuenta bancaria del talento no está validada.');
-      if (bruto === 0n) motivos.push('Sin cobro confirmado: no hay dinero recibido que pagar todavía.');
+      if (brutoLineas === 0n) motivos.push('Sin cobro confirmado: no hay dinero recibido que pagar todavía.');
       if (!okCom) motivos.push('La comisión pactada falta o está fuera de rango: debe ser mayor a 0 % y menor a 100 %, como en el contrato de la etapa C.');
       if (ivaPpm === null) motivos.push('La tasa de IVA de la comisión no es válida.');
       const ed = [...new Set(cobradas.filter(l => l.editora).map(l => l.editora))];
@@ -637,19 +676,22 @@
       id: p.id, nombre: p.nombre, clave: p.clave, moneda: p.moneda,
       mandato: mand, viaApoderado: via, cuentaValidada: !!(t && t.cuentaValidada),
       comisionPct: okCom ? rTexto(R(comPpm, PPM)) : null, ivaPct: ivaPpm === null ? null : rTexto(R(ivaPpm, PPM)),
-      lineas: p.lineas.map(l => Object.assign({}, l, { centavos: num(l.centavos), cubetaCentavos: num(l.cubetaCentavos), fraccionExacto: fmtExacto(l.fraccionU), fraccionU: undefined, r: undefined, administrada: admin.indexOf(l) >= 0 })),
-      bruto: num(bruto), porCobrar: num(sum(porCobrar)), noAdministrado: num(sum(fuera)), cobradoSinMandato: admin.length ? 0 : num(sum(fuera.filter(l => l.cobrado))),
+      lineas: p.lineas.map(l => Object.assign({}, l, { centavos: num(l.centavos), cubetaCentavos: num(l.cubetaCentavos), fraccionExacto: fmtExacto(l.fraccionU), fraccionU: undefined, r: undefined,
+        administrada: admin.indexOf(l) >= 0, deApoderado: delApoderado.indexOf(l) >= 0, apoderado: delApoderado.indexOf(l) >= 0 ? txt(t.apoderado) : '' })),
+      bruto: num(bruto), fraccionesAplicadas: num(fracCent), porCobrar: num(sum(porCobrar)), noAdministrado: num(sum(fuera)), cobradoSinMandato: num(cobradoFuera),
       comision: num(comision), iva: num(iva),
       retenciones: ret.map(r => Object.assign(r, { centavos: num(r.centavos) })), retencionTotal: num(retencionTotal), neto: num(neto),
       porCobrarMandante, informativo,
-      fraccionesPeriodoExacto: fmtExacto(cobradas.reduce((s, l) => s + l.fraccionU, 0n)),
-      saldoFraccionesExacto: fmtExacto(cobradas.reduce((s, l) => s + l.fraccionU, 0n) + fraccionPrevia),
+      fraccionPreviaExacto: fmtExacto(fraccionPrevia), fraccionesPeriodoExacto: fmtExacto(fracPeriodo),
+      saldoFraccionesExacto: fmtExacto(fracTotal - fracCent * CENT),
       diasPago: dias, vence, faltaPlazo: !!(cobradas.length && !dias), faltaFecha: cobradas.some(l => !l.fechaCobro),
       motivos, avisos, revisores: [], comprobante: ''
     };
     out.vencido = !!(vence && hoy > vence);
+    // Periodos que cubre este pago: distinguen "otro periodo" (se puede pagar) de "mismo periodo con otros montos" (se bloquea).
+    out.periodos = [...new Set(cobradas.map(l => norm(l.periodo) || 'sin periodo'))].sort();
     out.huella = [out.id, out.bruto, out.comision, out.iva, out.retencionTotal, out.neto, out.mandato, out.cuentaValidada, out.comisionPct, out.ivaPct,
-      ret.map(r => r.id + ':' + r.tasa).join(','), out.lineas.filter(l => l.administrada && l.cobrado).map(l => l.filas.join('.') + ':' + l.centavos).join(',')].join('|');
+      ret.map(r => r.id + ':' + r.tasa).join(','), out.lineas.filter(l => l.administrada && l.cobrado).map(l => [l.periodo, l.plataforma, l.filas.join('.'), l.centavos].join(':')).join(','), out.fraccionPreviaExacto].join('|');
     out.estado = estadoDe(out);
     return out;
   }
@@ -694,11 +736,15 @@
     return res.alertas.filter(a => !(a.pago && pagados.has(a.pago)));
   }
 
+  // ¿Los periodos guardados y los del pago son ajenos entre sí? Sin periodos guardados se asume que no (bloquea).
+  const otroPeriodo = (guardados, p) => Array.isArray(guardados) && guardados.length > 0 && p.periodos.length > 0 && !p.periodos.some(x => guardados.indexOf(x) >= 0);
   // Aplica revisiones guardadas. Si cambió algún monto (huella distinta), la revisión anterior no vale.
+  // Un pago anterior de otro periodo no bloquea: es el pago del periodo nuevo.
   function aplicarRegistro(res, registro) {
     registro = registro || {};
     res.pagos = res.pagos.map(p => {
-      const g = Object.prototype.hasOwnProperty.call(registro, p.id) ? registro[p.id] : null;
+      let g = Object.prototype.hasOwnProperty.call(registro, p.id) ? registro[p.id] : null;
+      if (g && g.huella !== p.huella && otroPeriodo(g.periodos, p)) g = null;
       if (g && g.comprobante && g.huella !== p.huella) {
         // Ya hubo un pago con otros montos o condiciones: no se vuelve a pagar sin conciliar (evita doble pago).
         const q = Object.assign({}, p, { motivos: p.motivos.concat(`Ya se marcó un pago anterior (comprobante ${g.comprobante}) con otros montos o condiciones: concilia y paga sólo la diferencia.`), pagoPrevio: g.comprobante });
@@ -716,15 +762,31 @@
   }
   const registroDe = res => {
     const o = {};
-    res.pagos.forEach(p => { if (p.revisores.length || p.comprobante) o[p.id] = { huella: p.huella, revisores: p.revisores.slice(), comprobante: p.comprobante }; });
+    res.pagos.forEach(p => { if (p.revisores.length || p.comprobante) o[p.id] = { huella: p.huella, periodos: p.periodos.slice(), revisores: p.revisores.slice(), comprobante: p.comprobante }; });
     return o;
   };
-  // Saldos de fracciones para arrastrar al siguiente periodo: { id del pago: decimal exacto }.
+  // Saldos de fracciones de los pagos ya pagados: { id: { entrada, salida, huella, periodos } }. entrada es el saldo previo
+  // que usó ese pago; salida, el resto que pasa al siguiente periodo; periodos, los que cubrió.
+  const sinComas = s => String(s || '').replace(/,/g, '');
   const fraccionesDe = res => {
     const o = {};
-    res.pagos.forEach(p => { if (p.saldoFraccionesExacto && aUnidades(p.saldoFraccionesExacto.replace(/,/g, '')) > 0n) o[p.id] = p.saldoFraccionesExacto.replace(/,/g, ''); });
+    res.pagos.forEach(p => { if (p.estado === 'pagado') o[p.id] = { entrada: sinComas(p.fraccionPreviaExacto), salida: sinComas(p.saldoFraccionesExacto), huella: p.huella, periodos: p.periodos.slice() }; });
     return o;
   };
+  // Liquida con los saldos guardados. Sólo si el pago es de periodos ajenos a los ya pagados parte del saldo de salida;
+  // si comparte periodo (el mismo pago, aunque haya cambiado), se reproduce con el saldo de entrada y el control de
+  // doble pago de aplicarRegistro decide. Así no se cuentan dos veces las fracciones del periodo pagado.
+  function liquidarConSaldos(e, guardado) {
+    const g = obj(guardado) ? guardado : {};
+    const ok = id => propia(g, id) && obj(g[id]);
+    const mapa = {};
+    Object.keys(g).forEach(id => { if (ok(id) && typeof g[id].entrada === 'string') mapa[id] = g[id].entrada; });
+    let res = liquidar(Object.assign({}, e, { fraccionesPrevias: mapa }));
+    const otros = res.pagos.filter(p => ok(p.id) && g[p.id].huella !== p.huella && typeof g[p.id].salida === 'string' && otroPeriodo(g[p.id].periodos, p)).map(p => p.id);
+    if (!otros.length) return res;
+    otros.forEach(id => { mapa[id] = g[id].salida; });
+    return liquidar(Object.assign({}, e, { fraccionesPrevias: mapa }));
+  }
 
   /* ---------------- estado de cuenta del talento ---------------- */
   function estadoDeCuenta(res, nombre, opts) {
@@ -740,16 +802,18 @@
           ded.push({ concepto: `Comisión de QShow (${p.comisionPct || 'sin definir'})`, monto: fmt(p.comision) });
           ded.push({ concepto: `IVA de la comisión (${p.ivaPct || 'sin definir'})`, monto: fmt(p.iva) });
         }
-        p.retenciones.forEach(r => ded.push({ concepto: ocultar || !r.tasa ? r.nombre + (r.tasa ? '' : ' (tasa por validar)') : `${r.nombre} (${r.tasa})`, monto: fmt(r.centavos) }));
+        if (p.estado === 'informativo') ded.length = 0;
+        p.retenciones.filter(r => !(p.estado === 'informativo' && !r.centavos)).forEach(r => ded.push({ concepto: ocultar || !r.tasa ? r.nombre + (r.tasa ? '' : ' (tasa por validar)') : `${r.nombre} (${r.tasa})`, monto: fmt(r.centavos) }));
         const pcm = p.porCobrarMandante;
         return {
           moneda: p.moneda, estado: ESTADOS[p.estado], estadoClave: p.estado, motivos: p.motivos.slice(),
-          renglones: p.lineas.filter(l => l.administrada && l.cobrado).map(l => {
+          renglones: p.lineas.filter(l => (l.administrada || l.deApoderado) && l.cobrado).map(l => {
             const x = { concepto: l.concepto, detalle: `${l.rol} · ${USOS[l.uso]} · ${l.plataforma || 'sin plataforma'} · ${l.periodo || 'sin periodo'}`, monto: fmt(l.centavos),
-              totalCubeta: fmt(l.cubetaCentavos), filas: l.filas.slice(), fechaCobro: l.fechaCobro || null };
+              totalCubeta: fmt(l.cubetaCentavos), filas: l.filas.slice(), fechaCobro: l.fechaCobro || null, deApoderado: !!l.deApoderado };
+            if (l.deApoderado) x.cobradoPor = `cobrado por ${l.apoderado || 'el apoderado'}`;
             if (!ocultar) x.participacion = l.pct + (l.fuente === 'pacto' ? '' : ` (${l.fuente})`);
             return x;
-          }),
+          }).concat(p.fraccionesAplicadas ? [{ concepto: 'Fracciones acumuladas', detalle: 'Centavos completos de fracciones de este periodo y de periodos anteriores', monto: fmt(p.fraccionesAplicadas), totalCubeta: null, filas: [], fechaCobro: null, deApoderado: false }] : []),
           bruto: fmt(p.bruto), deducciones: ded, neto: fmt(p.neto),
           porCobrar: p.porCobrar ? fmt(p.porCobrar) : null, noAdministrado: p.noAdministrado ? fmt(p.noAdministrado) : null,
           saldoFracciones: p.saldoFraccionesExacto, vence: p.vence,
@@ -758,12 +822,14 @@
         };
       }),
       nota: 'Montos truncados al centavo, sin redondeo. Cada moneda se liquida por separado. Lo reportado que aún no se cobra no se paga ni genera comisión. Las fracciones de centavo son tuyas: se acumulan de un periodo a otro.',
-      rendicion: ocultar
+      rendicion: ps.some(p => p.viaApoderado) && !ps.some(p => p.mandato)
+        ? 'Estado de cuenta elaborado con la información del apoderado (cláusula séptima); la rendición de cuentas de lo cobrado corresponde al apoderado (cláusula tercera bis).'
+        : ocultar
         ? 'Versión resumida: no es la rendición de cuentas. El detalle completo (participaciones, comisión e IVA desglosados) está a disposición del talento cuando lo pida y se entrega en todo caso al terminar el mandato (Código de Comercio, art. 298; supletoriamente, Código Civil Federal, arts. 2569 y 2570).'
         : 'Rendición de cuentas del mandatario (Código de Comercio, art. 298; supletoriamente, Código Civil Federal, arts. 2569 y 2570).'
     };
   }
 
-  return { VERSION, liquidar, revisar, pagar, aplicarRegistro, alertasVigentes, registroDe, fraccionesDe, estadoDeCuenta, desdeContratoC, desdeCruceD, normalizarCruce,
+  return { VERSION, liquidar, revisar, pagar, aplicarRegistro, alertasVigentes, registroDe, fraccionesDe, liquidarConSaldos, estadoDeCuenta, desdeContratoC, desdeCruceD, normalizarCruce,
     aUnidades, aPpm, fmt, fmtExacto, sumarHabiles, rangoPeriodo, USOS, TIPOS, RECEPTORES, ESTADOS, RETENCIONES_BASE, AVISOS_FISCALES, FUNDAMENTOS: F };
 });
