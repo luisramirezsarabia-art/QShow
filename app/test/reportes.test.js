@@ -19,7 +19,7 @@ const lluvia = () => ({
   autores: [{ nombre: 'Carla Méndez', rol: 'letra y música', pct: 100 }],
   grabaciones: [{ version: 'Original', interprete: 'Carla Méndez', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00002', anio: 2024 }]
 });
-const mandato = (obra, p) => C.preparar(obra, M.diagnosticar(obra, hoy), Object.assign({ talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] }, p), hoy).facultadesPorObra;
+const mandato = (obra, p) => C.preparar(obra, M.diagnosticar(obra, hoy), Object.assign({ talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] }, p), hoy).facultadesPorObra.map(x => Object.assign({ fechaInicio: '2025-01-01', fechaFin: '2029-12-31' }, x));
 const sello = (p) => mandato(flor(), Object.assign({ talento: 'Sello Demo, S.A.', derechos: ['productor'], personaMoral: true }, p));
 const facs = () => mandato(flor()).concat(sello());
 const csv = n => fs.readFileSync(path.join(__dirname, '..', 'datos', n), 'utf8');
@@ -60,12 +60,12 @@ t('Monto vacío: inválida', () => assert.strictEqual(fila(todo(), 'R1-9').estad
 t('MLC: derecho de autor con el porcentaje de la etapa B', () => { const f = fila(todo(), 'R2-2'); assert.strictEqual(f.estado, 'cruzada'); assert.strictEqual(f.derecho, 'autor'); assert.deepStrictEqual(f.titulares, [{ nombre: 'Ana Ruiz', tipo: 'autor', pct: 60 }]); });
 t('MLC: cruce por ISWC sin ISRC', () => { const f = fila(todo(), 'R2-3'); assert.strictEqual(f.cruce.por, 'iswc'); assert.strictEqual(f.estado, 'cruzada'); });
 t('ISWC válido fuera del repertorio: sin cruce', () => assert.strictEqual(fila(todo(), 'R2-5').estado, 'sinCruce'));
-t('Sociedad: título con ; entre comillas y coma decimal', () => { const f = fila(todo(), 'R3-2'); assert.strictEqual(f.titulo, 'Flor de mi corazón; versión radio'); assert.strictEqual(f.monto, 1480.5); assert.strictEqual(f.estado, 'cruzada'); });
+t('Sociedad: título con ; entre comillas y coma decimal', () => { const f = fila(todo(), 'R3-2'); assert.strictEqual(f.titulo, 'Flor de mi corazón; versión radio'); assert.strictEqual(f.monto, 1480.5); assert.strictEqual(f.estado, 'porConfirmar'); assert.ok(!f.cobrable); assert.ok(f.motivo.includes('sociedad de gestión mexicana')); });
 t('Duplicado entre reportes (MLC y sociedad)', () => { const f = fila(todo(), 'R3-5'); assert.strictEqual(f.estado, 'duplicada'); assert.ok(f.motivo.includes('R2-2')); assert.ok(f.motivo.includes('otro reporte')); assert.ok(!f.cobrable); });
 t('Totales por moneda, sin convertir', () => {
   const r = todo();
   assert.deepStrictEqual(Object.keys(r.totales).sort(), ['EUR', 'MXN', 'USD']);
-  assert.strictEqual(r.totales.MXN.cobrable, 2730.9); assert.strictEqual(r.totales.MXN.ajustes, -170.8); assert.strictEqual(r.totales.MXN.neto, 2560.1);
+  assert.strictEqual(r.totales.MXN.cobrable, 1250.4); assert.strictEqual(r.totales.MXN.ajustes, -20.8); assert.strictEqual(r.totales.MXN.neto, 1229.6); assert.strictEqual(r.totales.MXN.porConfirmar, 1342.5);
   assert.strictEqual(r.totales.USD.cobrable, 223); assert.strictEqual(r.totales.USD.duplicada, 35.6);
   assert.strictEqual(r.totales.EUR.cobrable, 0); assert.strictEqual(r.totales.EUR.sinFacultad, 22.1);
   assert.ok(r.avisos.some(a => a.includes('no convierte')));
@@ -91,10 +91,10 @@ t('Sin moneda: inválida, no se supone', () => assert.strictEqual(R.cruzar(unaFi
 t('Moneda de más de 3 letras: inválida', () => assert.strictEqual(R.cruzar(unaFila({ moneda: 'PESOS' }), [flor()], facs(), { hoy }).filas[0].estado, 'invalida'));
 t('Sin tipo de reporte: inválida', () => { const e = unaFila(); e[0].tipoFuente = null; assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].estado, 'invalida'); });
 t('Duplicado dentro del mismo reporte', () => { const e = unaFila(); e[0].filas.push(Object.assign({}, e[0].filas[0], { linea: 3 })); const r = R.cruzar(e, [flor()], facs(), { hoy }); assert.strictEqual(r.filas[1].estado, 'duplicada'); assert.ok(r.filas[1].motivo.includes('mismo reporte')); assert.strictEqual(r.totales.MXN.cobrable, 5); });
-t('Mismo uso en distribuidora y MLC no es duplicado (derechos distintos)', () => { const e = unaFila(); e.push({ id: 'R2', nombre: 'mlc', tipoFuente: 'mlc', filas: [Object.assign({}, e[0].filas[0])] }); const r = R.cruzar(e, [flor()], facs(), { hoy }); assert.strictEqual(r.filas[1].estado, 'cruzada'); assert.strictEqual(r.filas[1].derecho, 'autor'); });
+t('Mismo uso en distribuidora y MLC no es duplicado (derechos distintos)', () => { const e = unaFila({ territorio: 'US' }); e.push({ id: 'R2', nombre: 'mlc', tipoFuente: 'mlc', filas: [Object.assign({}, e[0].filas[0])] }); const r = R.cruzar(e, [flor()], facs(), { hoy }); assert.strictEqual(r.filas[1].estado, 'cruzada'); assert.strictEqual(r.filas[1].derecho, 'autor'); });
 t('Título que coincide con dos obras: ambiguo', () => { const o2 = lluvia(); o2.titulo = 'Flor de mi corazón'; o2.iswc = ''; o2.grabaciones = []; const e = unaFila({ isrc: '' }); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [flor(), o2], facs(), { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('2 obras')); });
 t('Productor con mandato cobra el fonograma', () => { const f = mandato(flor(), { talento: 'Sello Demo, S.A.', derechos: ['productor'], personaMoral: true }); assert.strictEqual(f.length, 1); const r = R.cruzar(unaFila(), [flor()], f, { hoy }); assert.deepStrictEqual(r.filas[0].titulares, [{ nombre: 'Sello Demo, S.A.', tipo: 'productor', pct: null }]); });
-t('Autor sin porcentaje capturado: pct null y aviso', () => { const o = flor(); o.autores.forEach(a => { delete a.pct; }); const f = mandato(o, { derechos: ['autor'] }); const e = unaFila(); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].titulares[0].pct, null); assert.ok(r.filas[0].motivo.includes('no está capturado')); });
+t('Autor sin porcentaje capturado: pct null y aviso', () => { const o = flor(); o.autores.forEach(a => { delete a.pct; }); const f = mandato(o, { derechos: ['autor'] }); const e = unaFila({ territorio: 'US' }); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].titulares[0].pct, null); assert.ok(r.filas[0].motivo.includes('no está capturado')); });
 t('Acepta una sola obra (no arreglo) y filas sueltas', () => { const filas = R.leerCSV('titulo,isrc,monto,moneda\nFlor de mi corazón,MXA122400001,3,MXN\n', { tipoFuente: 'distribuidora' }).filas; const r = R.cruzar(filas, flor(), facs(), { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('territorio')); });
 t('Texto malicioso se conserva como dato, sin ejecutarse', () => { const r = R.leerCSV('titulo,monto,moneda\n"<img src=x onerror=alert(1)>",1,MXN\n'); assert.strictEqual(r.filas[0].titulo, '<img src=x onerror=alert(1)>'); });
 t('Entrada vacía no truena', () => { const r = R.cruzar([], [], [], { hoy }); assert.strictEqual(r.resumen.total, 0); assert.deepStrictEqual(r.totales, {}); });
@@ -106,7 +106,7 @@ t('Territorio: DE no coincide con la palabra de', () => { assert.strictEqual(R.t
 t('Territorio con exclusiones: por confirmar', () => assert.strictEqual(R.territorioCubierto('Todo el mundo excepto Estados Unidos', 'US'), null));
 t('Números: (-5.00), notación científica y signo menos Unicode', () => { assert.strictEqual(R.numero('(-5.00)'), -5); assert.strictEqual(R.numero('1.2e-5'), 0.000012); assert.strictEqual(R.numero('\u22123.5'), -3.5); assert.strictEqual(R.numero('99999999999999'), null); });
 t('Cover: ISRC ajeno con ISWC propio no cobra el fonograma', () => { const r = R.cruzar(unaFila({ isrc: 'USZZZ2600001', iswc: 'T0345246801' }), [flor()], facs(), { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('cover')); });
-t('Autor con editora: por confirmar con el contrato de edición', () => { const o = flor(); o.autores[0].editora = 'Editora Demo'; const f = mandato(o, { derechos: ['autor'], soporte: true }); const e = unaFila(); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('editora')); });
+t('Autor con editora: por confirmar con el contrato de edición', () => { const o = flor(); o.autores[0].editora = 'Editora Demo'; const f = mandato(o, { derechos: ['autor'], soporte: true }); const e = unaFila({ territorio: 'US' }); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('editora')); });
 t('Vigencia: periodo fuera de las fechas del mandato', () => { const f = sello().map(x => Object.assign({}, x, { fechaInicio: '2026-11-01', fechaFin: '2029-10-31' })); const r = R.cruzar(unaFila(), [flor()], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('vigencia')); const r2 = R.cruzar(unaFila({ periodo: '2026-12' }), [flor()], f, { hoy }); assert.strictEqual(r2.filas[0].estado, 'cruzada'); assert.strictEqual(R.cruzar(unaFila({ periodo: '2026-T4' }), [flor()], f, { hoy }).filas[0].estado, 'porConfirmar'); });
 t('Mandato revocado sin fecha: por confirmar', () => { const f = sello().map(x => Object.assign({}, x, { revocado: true })); assert.strictEqual(R.cruzar(unaFila(), [flor()], f, { hoy }).filas[0].estado, 'porConfirmar'); });
 t('Facultades simuladas: liquidable false', () => { const r = R.cruzar(unaFila(), [flor()], facs(), { hoy, simulado: true }); assert.strictEqual(r.liquidable, false); assert.ok(r.avisos.some(a => a.includes('simuladas'))); assert.strictEqual(R.cruzar(unaFila(), [flor()], facs(), { hoy }).liquidable, true); });
@@ -143,5 +143,48 @@ t('Con punto y coma, 1.250 son miles; (0) no es -0', () => { assert.strictEqual(
 t('conexosDe: con ambas palabras no adivina; anda no es sociedad', () => { assert.strictEqual(R.cruzar(unaFila(), [flor()], [], { hoy }) && true, true); assert.strictEqual(R.tipoFuenteDe('anda_reporte.csv') === 'sociedadConexos', false); });
 t('UK equivale a Reino Unido', () => assert.strictEqual(R.territorioCubierto('México y Reino Unido', 'UK'), true));
 t('Fundamentos con ⚖️ VALIDAR', () => Object.values(R.FUNDAMENTOS).forEach(f => assert.ok(f.cita.includes('⚖️ VALIDAR'))));
+
+
+/* Tercera ronda: Chamuco de la sesión principal */
+t('EJE con derecho "ejecución pública" es fonograma del intérprete, no autor', () => { const e = unaFila({ derechoTexto: 'ejecución pública', territorio: 'US' }); e[0].tipoFuente = 'sociedadConexos'; e[0].nombre = 'EJE_2026.csv'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.derecho, 'fonograma'); assert.ok(f.titulares.every(x => x.tipo === 'interprete')); });
+t('MLC con columna de fonograma sigue siendo autor', () => { const e = unaFila({ derechoTexto: 'master', territorio: 'US' }); e[0].tipoFuente = 'mlc'; assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].derecho, 'autor'); });
+t('Sociedad mexicana (por nombre o territorio MX): por confirmar, no cobrable', () => {
+  const a = unaFila({ territorio: 'US' }); a[0].tipoFuente = 'sociedad'; a[0].nombre = 'SACM_2026-T3.csv'; a[0].filas[0].iswc = 'T0345246801';
+  const fa = R.cruzar(a, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(fa.estado, 'porConfirmar'); assert.ok(!fa.cobrable); assert.ok(fa.motivo.includes('LFDA 195'));
+  const b = unaFila(); b[0].tipoFuente = 'sociedadConexos'; b[0].nombre = 'reporte.csv'; b[0].filas[0].fuente = 'SOMEXFON';
+  const rb = R.cruzar(b, [flor()], facs(), { hoy }); assert.strictEqual(rb.filas[0].estado, 'porConfirmar'); assert.ok(!rb.filas[0].cobrable); assert.ok(rb.avisos.some(x => x.includes('arts. 195 y 196')));
+});
+t('Sociedad extranjera fuera de MX sí puede cobrarse', () => { const e = unaFila({ territorio: 'US', iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'ASCAP.csv'; assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].estado, 'cruzada'); });
+t('Mandato sin fechas: por confirmar salvo simulación', () => {
+  const sin = sello().map(x => { const y = Object.assign({}, x); delete y.fechaInicio; delete y.fechaFin; return y; });
+  assert.strictEqual(R.cruzar(unaFila(), [flor()], sin, { hoy }).filas[0].estado, 'porConfirmar');
+  assert.strictEqual(R.cruzar(unaFila(), [flor()], sin, { hoy, simulado: true }).filas[0].estado, 'cruzada');
+});
+t('The MLC fuera de EE. UU.: por confirmar', () => { const e = unaFila({ territorio: 'MX', iswc: 'T0345246801' }); e[0].tipoFuente = 'mlc'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.estado, 'porConfirmar'); assert.ok(f.motivo.includes('EE. UU.')); });
+t('Último día real del mes en la vigencia', () => { const f = sello().map(x => Object.assign({}, x, { fechaInicio: '2025-01-01', fechaFin: '2026-02-28' })); assert.strictEqual(R.cruzar(unaFila({ periodo: '2026-02' }), [flor()], f, { hoy: new Date('2026-02-28T12:00:00Z') }).filas[0].estado, 'cruzada'); });
+t('Fundamentos nuevos y texto literal', () => {
+  const F = R.FUNDAMENTOS; ['productor', 'modalidades', 'sociedades', 'apoderadoQShow'].forEach(k => assert.ok(F[k], k));
+  assert.ok(F.cuentas.texto.includes('si lo hubiere')); assert.ok(F.vigencia.texto.includes('fr. III')); assert.ok(F.notificacion.texto.includes('determinada persona'));
+  ['cuentas', 'vigencia', 'notificacion'].forEach(k => assert.ok(F[k].cita.includes('298, 307 y 308'), k));
+  assert.ok(!F.interprete.texto.includes('ANDI')); assert.ok(F.interprete.texto.includes('puesta a disposición')); assert.ok(!F.apoderado.texto.includes('QShow'));
+  assert.ok(!JSON.stringify(F).includes('ANDA'));
+});
+t('Sin facultad: se entrega íntegro sin comisión, nunca se retiene', () => assert.ok(todo().avisos.some(a => a.includes('íntegro sin comisión') && a.includes('Nunca se retiene'))));
+
+
+/* Revisión de código del diff */
+t('Territorio en minúsculas o con nombre se normaliza', () => { const e = unaFila({ territorio: ' mx ', iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'reporte.csv'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.territorio, 'MX'); assert.strictEqual(f.sociedadMx, true); const m = unaFila({ territorio: 'usa', iswc: 'T0345246801' }); m[0].tipoFuente = 'mlc'; assert.strictEqual(R.cruzar(m, [flor()], facs(), { hoy }).filas[0].estado, 'cruzada'); });
+t('Sociedad extranjera con usos en MX: por confirmar sin marcarla mexicana', () => { const e = unaFila({ iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'ASCAP_2026.csv'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.estado, 'porConfirmar'); assert.ok(!f.sociedadMx); assert.ok(f.motivo.includes('extranjera')); });
+t('Sociedad mexicana sin cruce también lleva la marca y el aviso', () => { const e = unaFila({ isrc: '', iswc: '', titulo: 'Otra obra' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'SACM.csv'; const r = R.cruzar(e, [flor()], facs(), { hoy }); assert.strictEqual(r.filas[0].estado, 'sinCruce'); assert.strictEqual(r.filas[0].sociedadMx, true); assert.ok(r.avisos.some(a => a.includes('sociedades de gestión mexicanas'))); });
+t('Anulación de sociedad mexicana: por confirmar, no ajuste', () => { const e = unaFila({ monto: -150, iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'SACM.csv'; const f = R.cruzar(e, [flor()], facs(), { hoy }).filas[0]; assert.strictEqual(f.estado, 'porConfirmar'); assert.ok(!f.cobrable); });
+t('Periodo con mes 00 o 13 es ilegible; febrero bisiesto', () => {
+  const f = sello().map(x => Object.assign({}, x, { fechaInicio: '2025-01-01', fechaFin: '2029-12-31' }));
+  assert.ok(R.cruzar(unaFila({ periodo: '2026-13' }), [flor()], f, { hoy }).filas[0].motivo.includes('No se entiende'));
+  const g = sello().map(x => Object.assign({}, x, { fechaInicio: '2027-01-01', fechaFin: '2028-02-29' }));
+  assert.strictEqual(R.cruzar(unaFila({ periodo: '2028-02' }), [flor()], g, { hoy: new Date('2028-02-29T12:00:00Z') }).filas[0].estado, 'cruzada');
+  const h = sello().map(x => Object.assign({}, x, { fechaInicio: '2027-01-01', fechaFin: '2028-02-28' }));
+  assert.ok(R.cruzar(unaFila({ periodo: '2028-02' }), [flor()], h, { hoy: new Date('2028-02-28T12:00:00Z') }).filas[0].motivo.includes('prorratear'));
+});
+t('Mandato con fechas y otro sin fechas: cobra el que tiene fechas', () => { const sin = mandato(flor()).map(x => { const y = Object.assign({}, x); delete y.fechaInicio; delete y.fechaFin; return y; }); const r = R.cruzar(unaFila(), [flor()], sin.concat(sello()), { hoy }); assert.strictEqual(r.filas[0].estado, 'cruzada'); assert.deepStrictEqual(r.filas[0].titulares.map(x => x.tipo), ['productor']); });
 
 console.log(`${ok} pruebas aprobadas`);
