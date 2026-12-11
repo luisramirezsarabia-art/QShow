@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿QShow? · Contrato de administración</title>
 <link rel="icon" href="img/qshow-icono.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="estilo.css">
 <style>
-.pasos-c{display:flex;gap:8px;margin-bottom:16px;font-size:12px;font-weight:700}
+.pasos-c{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:12px;font-weight:700}
 .pasos-c span{padding:6px 12px;border-radius:20px;background:#fff;border:1px solid var(--lin);color:var(--gra-3)}
 .pasos-c span.on{background:var(--cob);border-color:var(--cob);color:#fff}
 .obra-b{display:flex;gap:12px;align-items:center}
@@ -62,7 +62,7 @@
   <p style="margin-top:10px"><a href="index.html" class="btn l">← Volver al diagnóstico (Etapa B)</a></p>
 </section>
 
-<section id="res"><div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>Aquí aparecerá el contrato.</b><br>Define el alcance y presiona <b>Armar contrato</b>.</p></div></section>
+<section id="res" aria-live="polite"><div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>Aquí aparecerá el contrato.</b><br>Define el alcance y presiona <b>Armar contrato</b>.</p></div></section>
 </main>
 
 <script src="motor.js"></script>

@@ -41,9 +41,9 @@
     'No puede aceptar anticipos ni descuentos a cargo del talento sin su autorización por escrito.'
   ];
 
-  const norm = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const num = x => { const n = parseFloat(String(x).replace(',', '.')); return isNaN(n) ? null : n; };
-  const P = t => `[${t}]`; // dato pendiente: la interfaz lo pinta en rojo
+  const P = t => `\u27E6${t}\u27E7`; // dato pendiente ⟦…⟧: la interfaz lo pinta en rojo
 
   // Qué tipos de derecho tiene cada persona según el diagnóstico de la etapa B.
   function titularesPorPersona(diag) {
@@ -176,5 +176,5 @@
     }
   }
 
-  return { preparar, titularesPorPersona, TIPOS, FACULTADES, LIMITES, FUNDAMENTOS: F };
+  return { preparar, norm, titularesPorPersona, TIPOS, FACULTADES, LIMITES, FUNDAMENTOS: F };
 });

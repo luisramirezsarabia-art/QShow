@@ -26,9 +26,11 @@ t('Editora avisa y entra al checklist', () => { const o = obraBase(); o.autores[
 t('Encargo avisa', () => { const o = obraBase(); o.encargo = true; o.comitente = 'Agencia X'; o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra y música', pct: 100 }]; const p = params(); p.derechos = ['autor']; assert.ok(!prep(o, p).puede); p.soporte = true; const r = prep(o, p); assert.ok(tit(r).includes('Obra por encargo')); assert.ok(r.clausulas[2].texto.includes('únicamente la regalía')); assert.ok(!r.resumen[0].includes('siguen siendo tuyos')); });
 t('Sólo autor: no lista grabaciones', () => { const p = params(); p.derechos = ['autor']; const r = prep(obraBase(), p); assert.ok(!r.clausulas[2].texto.includes('Grabaciones')); });
 t('Resumen: comisión más IVA', () => assert.ok(prep(obraBase(), params()).resumen[3].includes('más IVA')));
-t('Aviso art. 196 y testigos', () => { const r = prep(obraBase(), params()); assert.ok(tit(r).includes('Apoderado autorizado por INDAUTOR')); assert.ok(r.clausulas.at(-1).texto.includes('[TESTIGO 1]')); });
+t('Aviso art. 196 y testigos', () => { const r = prep(obraBase(), params()); assert.ok(tit(r).includes('Apoderado autorizado por INDAUTOR')); assert.ok(r.clausulas.at(-1).texto.includes('\u27E6TESTIGO 1\u27E7')); });
 t('Comisión 40 avisa lesión', () => { const p = params(); p.comision = 40; assert.ok(tit(prep(obraBase(), p)).includes('Comisión alta')); });
 t('Intérprete: aviso de irrenunciable', () => assert.ok(tit(prep(obraBase(), params())).includes('Remuneración irrenunciable del intérprete')));
-t('Pendientes en corchetes en el contrato', () => assert.ok(prep(obraBase(), params()).clausulas[0].texto.includes('[RFC]')));
+t('Pendientes en corchetes en el contrato', () => assert.ok(prep(obraBase(), params()).clausulas[0].texto.includes('\u27E6RFC\u27E7')));
 t('Sin diagnóstico: bloqueo', () => assert.ok(!C.preparar(null, null, params(), hoy).puede));
+t('Título con corchetes no se toma como pendiente', () => { const o = obraBase(); o.titulo = 'Corrido [En Vivo]'; const r = prep(o, params()); assert.ok(r.clausulas[2].texto.includes('Corrido [En Vivo]')); assert.ok(!r.clausulas[2].texto.includes('\u27E6En Vivo')); });
+t('Dos espacios en el nombre = misma persona', () => { const o = obraBase(); o.autores[0].nombre = 'Ana  Ruiz'; assert.ok(prep(o, params()).puede); });
 console.log(`\n${ok} pruebas aprobadas`);

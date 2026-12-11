@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pend = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="pend">[$1]</span>');
+  const pend = s => esc(s).replace(/\u27E6([^\u27E7]+)\u27E7/g, '<span class="pend">[$1]</span>');
   const C = QShowContrato;
 
   const EJEMPLO = {
@@ -11,10 +11,10 @@
     autores: [{ nombre: 'Ana Ruiz', rol: 'letra', pct: 60 }, { nombre: 'Beto Lara', rol: 'música', pct: 40 }],
     grabaciones: [{ version: 'Original', interprete: 'Ana Ruiz', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00001', anio: 2024 }]
   };
-  let obra = null, ejemplo = false;
+  let obra = null, ejemplo = false, diag = null;
   try { obra = JSON.parse(localStorage.getItem('qshow.etapaB.obra')); } catch (e) { /* sin almacenamiento */ }
-  if (!obra || !obra.titulo) { obra = EJEMPLO; ejemplo = true; }
-  const diag = QShowMotor.diagnosticar(obra);
+  try { if (obra && obra.titulo) diag = QShowMotor.diagnosticar(obra); } catch (e) { diag = null; }
+  if (!diag) { obra = EJEMPLO; ejemplo = true; diag = QShowMotor.diagnosticar(obra); }
   const personas = C.titularesPorPersona(diag);
 
   const COLOR = { rojo: 'var(--rojo)', ambar: '#E59A12', verde: 'var(--ver)' };
@@ -22,12 +22,12 @@
   $('obraB').innerHTML = `<div class="obra-b"><span class="luz" style="background:${COLOR[diag.semaforo]}"></span>
     <div><b>${esc(obra.titulo)}</b><br><span class="ayuda" style="margin:0">${ETQ[diag.semaforo]} · ${esc(diag.resumen)}${ejemplo ? ' (obra de ejemplo: no hay diagnóstico guardado)' : ''}</span></div></div>`;
 
-  $('talento').innerHTML = personas.map(p => `<option>${esc(p.nombre)}</option>`).join('') || '<option value="">Sin titulares en el diagnóstico</option>';
+  $('talento').innerHTML = personas.map((p, i) => `<option value="${i}">${esc(p.nombre)}</option>`).join('') || '<option value="">Sin titulares en el diagnóstico</option>';
   $('derechos').innerHTML = Object.entries(C.TIPOS).map(([k, v]) => `<label data-t="${k}"><input type="checkbox" value="${k}"> ${v}</label>`).join('');
   $('facultades').innerHTML = Object.entries(C.FACULTADES).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${k === 'cobrar' || k === 'reportes' ? 'checked' : ''}> ${v}</label>`).join('');
 
   function sincronizarDerechos() {
-    const p = personas.find(x => x.nombre === $('talento').value);
+    const p = personas[+$('talento').value];
     document.querySelectorAll('#derechos label').forEach(l => {
       const tiene = !!(p && p.tipos[l.dataset.t]);
       l.classList.toggle('off', !tiene);
@@ -42,7 +42,8 @@
   const hz = x => `<div class="hz ${x.nivel}"><b>${esc(x.titulo)}</b><p>${esc(x.detalle)}</p>${fund(x.fund)}</div>`;
 
   function armar() {
-    const p = { talento: $('talento').value, derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, soporte: $('soporte').checked, personaMoral: $('personaMoral').checked, facultades: marcados('#facultades') };
+    const sel = personas[+$('talento').value];
+    const p = { talento: sel ? sel.nombre : '', derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, soporte: $('soporte').checked, personaMoral: $('personaMoral').checked, facultades: marcados('#facultades') };
     const r = C.preparar(obra, diag, p);
     const sem = r.puede ? (r.avisos.length ? 'ambar' : 'verde') : 'rojo';
     const tit = r.puede ? 'Listo para revisión del abogado' : 'Todavía no se puede armar';

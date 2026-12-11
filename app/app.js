@@ -27,10 +27,10 @@
   /* ---------- filas dinámicas ---------- */
   function filaAutor(a = {}) {
     const d = document.createElement('div'); d.className = 'fila a';
-    d.innerHTML = `<div><label>Nombre</label><input data-k="nombre" value="${esc(a.nombre)}" placeholder="Nombre legal"></div>
-      <div><label>Aporta</label><select data-k="rol">${['letra y música', 'letra', 'música', 'arreglo'].map(r => `<option ${a.rol === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
-      <div><label>%</label><input data-k="pct" type="number" step="0.01" min="0" max="100" value="${esc(a.pct)}" placeholder="%"></div>
-      <div><label>Editora (si cedió)</label><input data-k="editora" value="${esc(a.editora)}" placeholder="Ninguna"></div>
+    d.innerHTML = `<div><label>Nombre</label><input aria-label="Nombre" data-k="nombre" value="${esc(a.nombre)}" placeholder="Nombre legal"></div>
+      <div><label>Aporta</label><select aria-label="Aporta" data-k="rol">${(['letra y música', 'letra', 'música', 'arreglo'].includes(a.rol) || !a.rol ? [] : [a.rol]).concat(['letra y música', 'letra', 'música', 'arreglo']).map(r => `<option ${a.rol === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      <div><label>%</label><input aria-label="%" data-k="pct" type="number" step="0.01" min="0" max="100" value="${esc(a.pct)}" placeholder="%"></div>
+      <div><label>Editora (si cedió)</label><input aria-label="Editora (si cedió)" data-k="editora" value="${esc(a.editora)}" placeholder="Ninguna"></div>
       <button class="x" title="Quitar autor" aria-label="Quitar autor">×</button>`;
     d.querySelector('.x').onclick = () => { d.remove(); actualizarSuma(); };
     d.querySelector('[data-k=pct]').oninput = actualizarSuma;
@@ -38,10 +38,10 @@
   }
   function filaGrab(g = {}) {
     const d = document.createElement('div'); d.className = 'fila g';
-    d.innerHTML = `<div><label>Versión</label><input data-k="version" value="${esc(g.version)}" placeholder="Original"></div>
-      <div><label>Intérprete</label><input data-k="interprete" value="${esc(g.interprete)}" placeholder="Quién la canta"></div>
-      <div><label>Productor / sello</label><input data-k="productor" value="${esc(g.productor)}" placeholder="Quién la fijó"></div>
-      <div><label>ISRC</label><input data-k="isrc" value="${esc(g.isrc)}" placeholder="MX-A12-24-00001"></div>
+    d.innerHTML = `<div><label>Versión</label><input aria-label="Versión" data-k="version" value="${esc(g.version)}" placeholder="Original"></div>
+      <div><label>Intérprete</label><input aria-label="Intérprete" data-k="interprete" value="${esc(g.interprete)}" placeholder="Quién la canta"></div>
+      <div><label>Productor / sello</label><input aria-label="Productor / sello" data-k="productor" value="${esc(g.productor)}" placeholder="Quién la fijó"></div>
+      <div><label>ISRC</label><input aria-label="ISRC" data-k="isrc" value="${esc(g.isrc)}" placeholder="MX-A12-24-00001"></div>
       <div><label title="Año de la primera fijación (grabación), no de lanzamiento">Año 1.ª grabación</label><input data-k="anio" type="number" value="${esc(g.anio)}" placeholder="2024"></div>
       <button class="x" title="Quitar grabación" aria-label="Quitar grabación">×</button>`;
     d.querySelector('.x').onclick = () => d.remove();
@@ -119,5 +119,5 @@
 
   let guardada = null;
   try { guardada = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* nada */ }
-  cargar(guardada || EJEMPLOS.vacio);
+  try { cargar(guardada && typeof guardada === 'object' ? guardada : EJEMPLOS.vacio); } catch (e) { cargar(EJEMPLOS.vacio); }
 })();

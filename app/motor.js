@@ -58,7 +58,7 @@
 
   /* ---------- Diagnóstico ---------- */
   function num(x) { const n = parseFloat(String(x).replace(',', '.')); return isNaN(n) ? null : n; }
-  function norm(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function norm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
   // Rol normalizado: 'arreglo', 'letra', 'musica' o 'ambos'. Un rol no reconocido se trata como letra y música.
   function rolDe(rol) {
@@ -88,8 +88,10 @@
     const T = [];   // titulares y derechos
     const add = (nivel, titulo, detalle, fund, accion) => H.push({ nivel, titulo, detalle, fund: fund ? [].concat(fund) : [], accion });
 
-    const autores = (obra.autores || []).filter(a => norm(a.nombre));
-    const grabs = (obra.grabaciones || []).filter(g => norm(g.version) || norm(g.isrc) || norm(g.interprete));
+    const arr = x => Array.isArray(x) ? x.filter(e => e && typeof e === 'object') : [];
+    const autores = arr(obra.autores).filter(a => norm(a.nombre));
+    const grabs = arr(obra.grabaciones).filter(g => norm(g.version) || norm(g.isrc) || norm(g.interprete) || norm(g.productor) || norm(g.anio));
+    if (arr(obra.autores).some(a => !norm(a.nombre) && num(a.pct) !== null)) add('rojo', 'Hay un porcentaje sin nombre de autor', 'Una fila tiene porcentaje pero no nombre; no se cuenta en la suma.', null, 'Escribe el nombre o borra la fila.');
 
     if (!norm(obra.titulo)) add('rojo', 'Falta el título de la obra', 'Sin título no se puede identificar la obra ante plataformas, sociedades ni INDAUTOR.', null, 'Captura el título tal como aparece en plataformas.');
 
@@ -116,7 +118,9 @@
       } else if (sinPct === autores.length && primigenios.length > 1) {
         const txt = autores.map((a, i) => `${a.nombre} ${legal[i] == null ? 'sin parte (arreglo)' : legal[i].toFixed(2) + ' %'}`).join(', ');
         add('ambar', 'Coautoría sin porcentajes pactados', `Hay ${autores.length} autores y ningún porcentaje. Sin pacto, ${rep.instrumental ? 'en una obra instrumental la ley reparte por partes iguales entre los compositores' : rep.faltaMusica ? 'sólo puede repartirse la parte literaria (50 %) por partes iguales entre sus autores' : 'la ley reparte 50 % a la letra y 50 % a la música, y dentro de cada parte por igual'}: ${txt}. Salvo que se demuestre la autoría de cada uno.${obra.encargo ? ' Por ser obra por encargo, este reparto es entre autores (mención y regalía de los arts. 26 bis y 83 bis), no de la titularidad patrimonial.' : ''}`, rep.instrumental ? F.coautoria : [F.letraMusica, F.coautoria], 'Documenta por escrito el reparto acordado entre los autores (split sheet).');
-      } else if (sinPct > 0 && sinPct < autores.length) {
+      } else if (sinPct === autores.length) {
+        if (primigenios.length) add('ambar', 'Participaciones sin capturar', 'Ningún autor tiene porcentaje' + (rep.faltaMusica ? ' y falta el autor de la música.' : '.'), F.coautoria, 'Captura el porcentaje de cada autor.');
+      } else if (sinPct > 0) {
         add('rojo', 'Porcentajes incompletos', `${sinPct} autor(es) sin porcentaje; la suma capturada es ${suma.toFixed(2)} %.`, F.coautoria, 'Completa el porcentaje de cada autor.');
       } else if (Math.abs(suma - 100) > 0.01) {
         add('rojo', 'Las participaciones no suman 100 %', `La suma es ${suma.toFixed(2)} %. ${suma > 100 ? 'Se reparte más de lo que existe: hay conflicto de titularidad.' : 'Falta asignar ' + (100 - suma).toFixed(2) + ' %.'}`, F.coautoria, 'Revisa el split sheet y los contratos con editoras antes de registrar o cobrar.');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿QShow? · Diagnóstico de derechos de una obra</title>
 <link rel="icon" href="img/qshow-icono.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -54,7 +54,7 @@
   <button class="btn big" id="diag">Diagnosticar derechos</button>
 </section>
 
-<section id="res"><div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>Aquí aparecerá el diagnóstico.</b><br>Captura una obra o carga un ejemplo y presiona <b>Diagnosticar derechos</b>.</p></div></section>
+<section id="res" aria-live="polite"><div class="card vacio"><img src="img/qshow-icono.jpg" alt=""><p><b>Aquí aparecerá el diagnóstico.</b><br>Captura una obra o carga un ejemplo y presiona <b>Diagnosticar derechos</b>.</p></div></section>
 </main>
 
 <script src="motor.js"></script>

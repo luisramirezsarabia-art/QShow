@@ -43,4 +43,8 @@ t('Arreglista no vuelve coautor al autor único', () => { const o = base(); o.au
 t('Sólo arreglista: rojo sin obra original', () => { const o = base(); o.autores = [{ nombre: 'B', rol: 'arreglo' }]; assert.ok(titulos(M.diagnosticar(o, hoy)).includes('No hay autor de la obra original capturado')); });
 t('Rol no reconocido = letra y música', () => { const o = base(); o.autores = [{ nombre: 'A', rol: 'compositor' }, { nombre: 'B', rol: 'compositor' }]; assert.deepStrictEqual(aut(M.diagnosticar(o, hoy)).map(x => x.pct), [50, 50]); });
 t('Art. 133 en intérprete y productor', () => { const d = M.diagnosticar(base(), hoy); assert.ok(d.titulares.filter(x => x.tipo !== 'autor').every(x => x.fund[0].cita.includes('133'))); });
-console.log(`${ok} pruebas aprobadas `);
+t('Autor único sólo letra sin %: ámbar, no rojo', () => { const o = base(); o.autores = [{ nombre: 'Ana', rol: 'letra' }]; const d = M.diagnosticar(o, hoy); assert.notStrictEqual(d.semaforo, 'rojo', titulos(d).join('|')); });
+t('Porcentaje sin nombre: rojo', () => { const o = base(); o.autores.push({ nombre: '', pct: 50 }); assert.ok(titulos(M.diagnosticar(o, hoy)).includes('Hay un porcentaje sin nombre de autor')); });
+t('Grabación sólo con productor se conserva', () => { const o = base(); o.grabaciones = [{ productor: 'S', anio: 2020 }]; assert.ok(M.diagnosticar(o, hoy).titulares.some(x => x.tipo === 'productor')); });
+t('Datos corruptos no truenan', () => { M.diagnosticar({ titulo: 'x', autores: 'abc', grabaciones: [null] }, hoy); M.diagnosticar({ titulo: 'x', autores: [null], grabaciones: {} }, hoy); });
+console.log(`${ok} pruebas aprobadas`);
