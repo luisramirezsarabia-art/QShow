@@ -4,7 +4,7 @@ const M = require('../motor.js');
 const C = require('../contrato.js');
 let ok = 0;
 const t = (nombre, fn) => { fn(); ok++; console.log('✓', nombre); };
-const hoy = new Date('2026-12-11');
+const hoy = new Date(2026, 11, 11);
 const obraBase = () => ({
   titulo: 'Flor de mi corazón', iswc: 'T-034.524.680-1', registro: '03-2026-000000000001-01',
   autores: [{ nombre: 'Ana Ruiz', rol: 'letra', pct: 60 }, { nombre: 'Beto Lara', rol: 'música', pct: 40 }],
@@ -36,4 +36,5 @@ t('Dos espacios en el nombre = misma persona', () => { const o = obraBase(); o.a
 t('Socio de SGC sin apoderado bloquea; con él, cláusula y aviso', () => { const p = params(); p.socioSGC = 'si'; assert.ok(tit(prep(obraBase(), p)).includes('Falta el apoderado autorizado')); p.apoderado = 'Luz Mar'; p.oficio = 'OF-1'; const r = prep(obraBase(), p); assert.ok(r.puede); assert.ok(r.clausulas.some(c => c.texto.includes('no es sustituible ni delegable'))); assert.ok(tit(r).includes('Mandato previo a una sociedad de gestión')); });
 t('Sin definir SGC bloquea', () => { const p = params(); delete p.socioSGC; assert.ok(!prep(obraBase(), p).puede); });
 t('Resumen: irrenunciable sin excepción', () => assert.ok(prep(obraBase(), params()).resumen.some(x => x.includes('nunca puede renunciar'))));
+t('Socio: poder directo al apoderado, firma y constancia SGC', () => { const p = params(); p.socioSGC = 'si'; p.apoderado = 'Luz Mar'; p.oficio = 'OF-1'; const r = prep(obraBase(), p); assert.ok(r.clausulas.some(c => c.texto.includes('otorga directamente a Luz Mar'))); assert.ok(r.clausulas.at(-1).texto.includes('Apoderado: Luz Mar')); assert.ok(r.resumen[0].includes('Luz Mar')); assert.ok(r.checklist.some(x => x.includes('art. 195'))); });
 console.log(`\n${ok} pruebas aprobadas`);
