@@ -12,7 +12,7 @@ const obra = () => ({
   autores: [{ nombre: 'Ana Ruiz', rol: 'letra', pct: 60 }, { nombre: 'Beto Lara', rol: 'música', pct: 40 }],
   grabaciones: [{ version: 'Original', interprete: 'Ana Ruiz', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00001', anio: 2024 }]
 });
-const talento = (extra) => Object.assign({ mandato: true, comision: '20', cuentaValidada: true }, extra || {});
+const talento = (extra) => Object.assign({ mandato: true, comision: '20', cuentaValidada: true, derechos: ['autor', 'interprete', 'productor'] }, extra || {});
 const fila = (x) => Object.assign({ iswc: 'T-034.524.680-1', plataforma: 'Plataforma Demo', periodo: '2026-10', uso: 'comunicacion_publica', cobrado: true }, x);
 const pago = (r, nombre, moneda) => r.pagos.find(p => p.nombre === nombre && p.moneda === (moneda || 'MXN'));
 const res = (filas, extra) => L.liquidar(Object.assign({ obra: obra(), cruce: { moneda: 'MXN', filas }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento(), 'Sello Demo, S.A.': talento() } }, extra || {}));
@@ -218,6 +218,134 @@ t('Pacto simbólico (<1 %) avisa; retención de IVA activa no se aplica', () => 
   assert.ok(r.alertas.some(a => a.titulo === 'Retención de IVA no aplicada'));
   assert.ok(r.pagos.every(p => p.retencionTotal === 0));
 });
+
+/* ---------- segunda pasada del Diablo legal ---------- */
+t('Receptor: lo que cobró el propio talento es informativo y no dispara "cobrado sin mandato"', () => {
+  const r = res([fila({ monto: '100', receptor: 'talento' })], { talentos: {} });
+  assert.ok(r.pagos.every(p => p.estado === 'informativo' && p.cobradoSinMandato === 0));
+  assert.ok(!r.alertas.some(a => /sin mandato/.test(a.titulo)));
+  assert.strictEqual(L.revisar(r.pagos[0], 'Laura').ok, false);
+  const r2 = res([fila({ monto: '100', receptor: 'qshow' })], { talentos: {} });
+  assert.ok(r2.alertas.some(a => /Dinero cobrado sin mandato/.test(a.titulo) && a.fund.some(x => /2073/.test(x.cita))));
+});
+t('Vía apoderado (socio de sociedad de gestión): comisión por cobrar al mandante, sin descontarla', () => {
+  const o = obra();
+  const params = { talento: 'Ana Ruiz', derechos: ['autor'], territorio: 'Todo el mundo', vigencia: 3, comision: 20, facultades: ['reportes', 'identificadores'], socioSGC: 'si', apoderado: 'Pedro Demo', oficio: 'OF-123' };
+  const cfg = L.desdeContratoC(C.preparar(o, M.diagnosticar(o, hoy), params, hoy), params);
+  assert.strictEqual(cfg.mandato, false); assert.strictEqual(cfg.viaApoderado, true); assert.strictEqual(cfg.apoderado, 'Pedro Demo');
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100', receptor: 'apoderado' })] }, talentos: [cfg] });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.estado, 'informativo');
+  assert.strictEqual(a.neto, 0); assert.strictEqual(a.comision, 0);
+  assert.deepStrictEqual([a.porCobrarMandante.base, a.porCobrarMandante.comision, a.porCobrarMandante.iva], [6000, 1200, 192]);
+  assert.ok(!r.alertas.some(x => /sin mandato/.test(x.titulo)));
+});
+t('Derechos vacíos no significan "cubre todo": pendiente y nada administrado', () => {
+  const r = res([fila({ monto: '100' })], { talentos: { 'Ana Ruiz': talento({ derechos: [] }), 'Beto Lara': talento() } });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.estado, 'pendiente'); assert.strictEqual(a.bruto, 0);
+  assert.ok(a.motivos.some(m => /no indica qué derechos cubre/.test(m)));
+  assert.strictEqual(pago(r, 'Beto Lara').estado, 'por_revisar');
+});
+t('Retención extranjera informativa: no se descuenta aunque venga activa', () => {
+  const rs = L.RETENCIONES_BASE.map(x => Object.assign({}, x, x.id === 'extranjero' ? { activa: true, tasa: '30' } : {}));
+  const a = pago(res([fila({ monto: '100' })], { retenciones: rs }), 'Ana Ruiz');
+  assert.strictEqual(a.retencionTotal, 0); assert.strictEqual(a.neto, 6000 - 1200 - 192);
+});
+t('Transmisión pública y radiodifusión: uso propio; encargo conserva la regalía; fonograma sin pacto no se reparte', () => {
+  const o = obra(); o.encargo = true;
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100', uso: 'Radiodifusión' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '10', uso: 'retransmisión por cable' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
+  assert.strictEqual(pago(r, 'Ana Ruiz').bruto, 6000);
+  assert.ok(pago(r, 'Ana Ruiz').lineas.every(l => l.uso === 'transmision_publica'));
+  assert.ok(r.sinRepartir.some(s => s.centavos === 1000 && /transmisión pública/.test(s.motivo)));
+});
+t('Plazo de pago: días hábiles desde la fecha de cobro; vencido avisa y se quita al pagar', () => {
+  assert.strictEqual(L.sumarHabiles(new Date(Date.UTC(2026, 10, 6)), 5).toISOString().slice(0, 10), '2026-11-13'); // viernes + 5 hábiles
+  const cfg = { 'Ana Ruiz': talento({ diasPago: '5' }), 'Beto Lara': talento({ diasPago: '5' }) };
+  const r = res([fila({ monto: '100', fechaCobro: '2026-11-06' })], { talentos: cfg, hoy: '2026-12-11' });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.vence, '2026-11-13'); assert.ok(a.vencido);
+  assert.ok(r.alertas.some(x => x.titulo === 'Plazo de pago vencido: Ana Ruiz (MXN)'));
+  let p = L.revisar(a, 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago;
+  r.pagos = r.pagos.map(q => q.id === p.id ? p : q);
+  assert.ok(!L.alertasVigentes(r).some(x => x.titulo === 'Plazo de pago vencido: Ana Ruiz (MXN)'));
+  assert.ok(res([fila({ monto: '100' })]).alertas.some(x => x.titulo === 'Cobros sin fecha'));
+  assert.ok(res([fila({ monto: '100', fechaCobro: '2026-02-30' })]).rechazadas.length === 1);
+});
+t('Fracciones por titular: se calculan exactas y se arrastran al siguiente periodo', () => {
+  const r = res([fila({ monto: '10.0099' })]);
+  assert.strictEqual(pago(r, 'Ana Ruiz').fraccionesPeriodoExacto, '0.00594');
+  assert.strictEqual(pago(r, 'Beto Lara').fraccionesPeriodoExacto, '0.00396');
+  const prev = L.fraccionesDe(r);
+  const r2 = res([fila({ monto: '10.0099' })], { fraccionesPrevias: prev });
+  assert.strictEqual(pago(r2, 'Ana Ruiz').saldoFraccionesExacto, '0.01188');
+  assert.strictEqual(L.estadoDeCuenta(r2, 'Ana Ruiz').monedas[0].saldoFracciones, '0.01188');
+});
+t('Estado de cuenta: cada renglón trae total del renglón de origen, filas y fecha de cobro', () => {
+  const r = res([fila({ monto: '100', fechaCobro: '2026-11-06' }), fila({ monto: '50', fechaCobro: '2026-11-06' })]);
+  const rg = L.estadoDeCuenta(r, 'Ana Ruiz').monedas[0].renglones[0];
+  assert.deepStrictEqual([rg.totalCubeta, rg.filas, rg.fechaCobro, rg.monto], ['150.00', ['1', '2'], '2026-11-06', '90.00']);
+  assert.ok(/Código de Comercio, art. 298/.test(L.estadoDeCuenta(r, 'Ana Ruiz').rendicion));
+});
+t('Reparto supletorio del art. 133 avisa; beneficiario productor recibe sólo su parte', () => {
+  const r = res([fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '100' })]);
+  assert.ok(r.alertas.some(a => /reparto supletorio/.test(a.titulo)));
+  const r2 = res([fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '100', beneficiario: 'productor' })]);
+  assert.strictEqual(pago(r2, 'Sello Demo, S.A.').bruto, 10000);
+  assert.strictEqual(pago(r2, 'Ana Ruiz'), undefined);
+});
+t('Roles de autor: compositor es música, "sin arreglo" no es arreglista, rol desconocido detiene el reparto legal', () => {
+  const run = roles => { const o = obra(); o.autores = roles.map((rol, i) => ({ nombre: ['Ana Ruiz', 'Beto Lara'][i], rol })); return L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } }); };
+  assert.strictEqual(pago(run(['letrista', 'compositor']), 'Beto Lara').bruto, 5000);
+  assert.strictEqual(pago(run(['Letra', 'Música (sin arreglo)']), 'Beto Lara').bruto, 5000);
+  assert.ok(run(['letra', 'productora']).sinRepartir.some(s => /no reconocido/.test(s.motivo)));
+});
+t('Territorio y vigencia del mandato: lo de fuera avisa', () => {
+  const cfg = { 'Ana Ruiz': talento({ territorio: 'México', vigenciaInicio: '2026-01-01', vigenciaFin: '2026-06-30' }), 'Beto Lara': talento() };
+  const r = res([fila({ monto: '100', territorio: 'ES', periodo: '2026-10' })], { talentos: cfg });
+  const avisos = r.alertas.filter(a => /Ana Ruiz \(MXN\): fuera del alcance/.test(a.titulo)).map(a => a.detalle).join(' ');
+  assert.ok(/territorio ES/.test(avisos) && /fuera de la vigencia/.test(avisos));
+});
+t('Adaptador de la etapa D (formato 1): sólo liquidable y cobrable; ajustes y parte del titular', () => {
+  const d = { formato: '1', liquidable: true, filas: [
+    { id: 'R1-2', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: 100, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, titulares: [{ nombre: 'Ana Ruiz', tipo: 'autor', pct: 60 }, { nombre: 'Beto Lara', tipo: 'autor', pct: 40 }], montoEsParteDelTitular: false },
+    { id: 'R1-3', derecho: 'autor', iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'MLC Demo', periodo: '2026-10', monto: -20, moneda: 'MXN', tipoFuente: 'mlc', cobrable: true, titulares: [], montoEsParteDelTitular: false },
+    { id: 'R2-2', derecho: 'fonograma', isrc: 'MX-A12-24-00001', plataforma: 'ANDI Demo', periodo: '2026-T3', monto: 50, moneda: 'MXN', tipoFuente: 'sociedadConexos', cobrable: true, titulares: [{ nombre: 'Ana Ruiz', tipo: 'interprete', pct: null }], montoEsParteDelTitular: true },
+    { id: 'R2-3', derecho: 'autor', iswc: 'T-034.524.680-1', plataforma: 'Sociedad Demo', periodo: '2026-T3', monto: 999, moneda: 'MXN', tipoFuente: 'sociedad', cobrable: false, titulares: [] }
+  ] };
+  const n = L.normalizarCruce(d);
+  assert.strictEqual(n.filas.length, 3);
+  const r = L.liquidar({ obra: obra(), cruce: d, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.bruto, 4800 + 5000);   // (100 - 20) × 60 % reproducción + 50 de su parte de intérprete
+  assert.strictEqual(pago(r, 'Beto Lara').bruto, 3200);
+  assert.ok(r.resumen[0].cuadra);
+  const no = L.liquidar({ obra: obra(), cruce: Object.assign({}, d, { liquidable: false }), talentos: {} });
+  assert.ok(no.alertas.some(x => x.titulo === 'Cruce de la etapa D no liquidable')); assert.strictEqual(no.pagos.length, 0);
+  const neg = L.liquidar({ obra: obra(), cruce: { formato: '1', liquidable: true, filas: [d.filas[1]] }, talentos: {} });
+  assert.strictEqual(neg.ajustes.length, 1); assert.strictEqual(neg.pagos.length, 0);
+  assert.strictEqual(L.aUnidades('-5'), null);   // el formato propio sigue sin aceptar negativos
+});
+
+t('Revisión de código: fracciones sólo de lo cobrado por QShow; saldo previo inválido; códigos de país; vigencia desde C', () => {
+  const via = { 'Ana Ruiz': talento({ mandato: false, viaApoderado: true }), 'Beto Lara': talento() };
+  const r = res([fila({ monto: '10.0099', receptor: 'apoderado' })], { talentos: via });
+  assert.strictEqual(pago(r, 'Ana Ruiz').saldoFraccionesExacto, '0.00');
+  assert.ok(!('ana ruiz|MXN' in L.fraccionesDe(r)));
+  const r2 = res([fila({ monto: '100' })], { fraccionesPrevias: { 'ana ruiz|MXN': 'abc' } });
+  assert.ok(r2.alertas.some(a => /Saldo de fracciones previo no válido/.test(a.titulo)));
+  const mx = { 'Ana Ruiz': talento({ territorio: 'México y Estados Unidos' }), 'Beto Lara': talento() };
+  assert.ok(!res([fila({ monto: '100', territorio: 'MX' }), fila({ monto: '100', territorio: 'US', plataforma: 'Otra' })], { talentos: mx }).alertas.some(a => /fuera del alcance/.test(a.titulo)));
+  assert.ok(res([fila({ monto: '100', territorio: 'ES' })], { talentos: mx }).alertas.some(a => /fuera del alcance/.test(a.titulo)));
+  const cfg = L.desdeContratoC({ puede: true, facultadesPorObra: [{ titular: 'Ana Ruiz', facultades: ['Cobrar y recibir las regalías'], territorio: 'México', vigencia: '3 años' }] }, { comision: 20, derechos: ['autor'], vigencia: 3, fechaInicio: '2026-01-15' });
+  assert.deepStrictEqual([cfg.vigenciaInicio, cfg.vigenciaFin], ['2026-01-15', '2029-01-14']);
+  assert.ok(res([fila({ monto: '1', receptor: 'constructor' })]).rechazadas.length === 1);
+  const sinDer = res([fila({ monto: '100', receptor: 'talento' })], { talentos: { 'Ana Ruiz': talento({ derechos: [] }) } });
+  assert.strictEqual(pago(sinDer, 'Ana Ruiz').estado, 'informativo');
+  const venc = res([fila({ monto: '100', fechaCobro: '2026-11-06' })], { talentos: { 'Ana Ruiz': talento({ diasPago: '5' }), 'Beto Lara': talento() }, hoy: '2026-12-11' });
+  let p = L.revisar(pago(venc, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago;
+  assert.deepStrictEqual([p.vencido, p.pagadoTarde], [false, true]);
+});
 /* ---------- estado de cuenta ---------- */
 t('Estado de cuenta: ocultar porcentajes no muestra % ni comisión desglosada', () => {
   const r = res([fila({ monto: '100' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '50' })]);
@@ -236,7 +364,7 @@ t('Estado de cuenta: ocultar porcentajes no muestra % ni comisión desglosada', 
 /* ---------- integración con la etapa C ---------- */
 t('Mandato desde QShowContrato.preparar: facultad de cobrar y derechos', () => {
   const o = obra();
-  const params = { talento: 'Ana Ruiz', derechos: ['autor'], territorio: 'Todo el mundo', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] };
+  const params = { talento: 'Ana Ruiz', derechos: ['autor'], territorio: 'Todo el mundo', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'], socioSGC: 'no' };
   const prep = C.preparar(o, M.diagnosticar(o, hoy), params, hoy);
   const cfg = L.desdeContratoC(prep, params, { cuentaValidada: true });
   assert.strictEqual(cfg.mandato, true); assert.strictEqual(cfg.comision, '20');
@@ -244,7 +372,8 @@ t('Mandato desde QShowContrato.preparar: facultad de cobrar y derechos', () => {
   const a = pago(r, 'Ana Ruiz');
   assert.strictEqual(a.bruto, 6000);          // sólo la parte de autor
   assert.strictEqual(a.noAdministrado, 2500); // la de intérprete no está en el mandato
-  assert.strictEqual(a.estado, 'pendiente');
+  assert.strictEqual(a.estado, 'por_revisar');   // lo no mandatado no congela lo mandatado
+  assert.ok(r.alertas.some(x => x.nivel === 'ambar' && /parte fuera del mandato/.test(x.titulo)));
   const sinCobrar = L.desdeContratoC(C.preparar(o, M.diagnosticar(o, hoy), Object.assign({}, params, { facultades: ['reportes'] }), hoy), params);
   assert.strictEqual(sinCobrar.mandato, false);
 });

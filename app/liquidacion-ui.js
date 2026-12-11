@@ -21,20 +21,20 @@
   const CRUCE_EJEMPLO = {
     moneda: 'MXN',
     filas: [
-      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Demo Streaming', periodo: '2026-10', monto: '1234.5678', uso: 'puesta_a_disposicion', cobrado: true },
-      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Radio Demo', periodo: '2026-T3', monto: '800.01', uso: 'comunicacion_publica', cobrado: true },
-      { iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'Sociedad de Gestión Demo', periodo: '2026-T3', monto: '1000.00', uso: 'comunicacion_publica', cobrado: true },
+      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Demo Streaming', periodo: '2026-10', monto: '1234.5678', uso: 'puesta_a_disposicion', cobrado: true, fechaCobro: '2026-12-08' },
+      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Radio Demo', periodo: '2026-T3', monto: '800.01', uso: 'comunicacion_publica', cobrado: true, fechaCobro: '2026-12-08' },
+      { iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'Usuario Demo (pago directo por comunicación pública)', periodo: '2026-T3', monto: '1000.00', uso: 'comunicacion_publica', cobrado: true, fechaCobro: '2026-12-08' },
       { iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Demo Streaming', periodo: '2026-10', monto: '333.33', uso: 'reproduccion', cobrado: false },
       { isrc: 'MX-ZZZ-24-99999', titulo: 'Otra canción (no es de esta obra)', plataforma: 'Plataforma Demo Streaming', periodo: '2026-10', monto: '75.50', uso: 'puesta_a_disposicion', cobrado: true },
-      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Extranjera Demo', periodo: '2026-10', monto: '150.125', moneda: 'USD', uso: 'puesta_a_disposicion', cobrado: true },
-      { iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Extranjera Demo', periodo: '2026-10', monto: '45.67', moneda: 'USD', uso: 'puesta_a_disposicion', cobrado: true }
+      { isrc: 'MX-A12-24-00001', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Extranjera Demo', periodo: '2026-10', monto: '150.125', moneda: 'USD', uso: 'puesta_a_disposicion', cobrado: true, fechaCobro: '2026-12-09' },
+      { iswc: 'T-034.524.680-1', titulo: 'Flor de mi corazón', plataforma: 'Plataforma Extranjera Demo', periodo: '2026-10', monto: '45.67', moneda: 'USD', uso: 'puesta_a_disposicion', cobrado: true, fechaCobro: '2026-12-09' }
     ]
   };
   const CONFIG_EJEMPLO = {
     talentos: {
-      'Ana Ruiz': { mandato: true, comision: '20', cuentaValidada: true },
-      'Beto Lara': { mandato: true, comision: '20', cuentaValidada: false },
-      'Sello Demo, S.A.': { mandato: false, comision: '', cuentaValidada: false }
+      'Ana Ruiz': { mandato: true, comision: '20', cuentaValidada: true, derechos: ['autor', 'interprete'], diasPago: '5' },
+      'Beto Lara': { mandato: true, comision: '20', cuentaValidada: false, derechos: ['autor'], diasPago: '5' },
+      'Sello Demo, S.A.': { mandato: false, comision: '', cuentaValidada: false, derechos: [], diasPago: '' }
     },
     pactos: { 'MX-A12-24-00001': '25' }
   };
@@ -81,18 +81,21 @@
     const monedas = [...new Set(f.filas.map(x => String(x.moneda || f.moneda || '').toUpperCase()).filter(Boolean))];
     $('fuentes').innerHTML = `
       <div class="fuente"><span class="luz" style="background:${obraEjemplo ? '#E59A12' : 'var(--ver)'}"></span><div><b>Obra (etapa B):</b> ${esc(obra.titulo)}${obraEjemplo ? ' · obra de ejemplo: no hay diagnóstico guardado' : ''}</div></div>
-      <div class="fuente"><span class="luz" style="background:${f.filas.length ? 'var(--ver)' : 'var(--rojo)'}"></span><div><b>Cruce de reportes (etapa D):</b> ${f.filas.length ? `${f.filas.length} fila(s) · ${esc(monedas.join(', ') || 'sin moneda')} · ${origen === 'D' ? 'de la etapa D' : 'ejemplo ficticio'}` : 'sin datos: carga el ejemplo o genera el cruce en la etapa D'}</div></div>
+      <div class="fuente"><span class="luz" style="background:${f.filas.length ? 'var(--ver)' : 'var(--rojo)'}"></span><div><b>Cruce de reportes (etapa D):</b> ${f.error ? esc(f.error) : f.filas.length ? `${f.filas.length} fila(s) · ${esc(monedas.join(', ') || 'sin moneda')} · ${origen === 'D' ? 'de la etapa D' : 'ejemplo ficticio'}` : 'sin datos: carga el ejemplo o genera el cruce en la etapa D'}</div></div>
       ${avisosCarga.map(a => `<div class="fuente"><span class="luz" style="background:var(--rojo)"></span><div>${esc(a)}</div></div>`).join('')}`;
-    $('filas').innerHTML = f.filas.length ? `<table class="t"><thead><tr><th>#</th><th>Identificador</th><th>Plataforma</th><th>Periodo</th><th>Uso</th><th class="m">Monto</th><th>Cobrado</th></tr></thead><tbody>${f.filas.slice(0, TOPE.tabla).map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.isrc || x.iswc || x.titulo)}</td><td>${esc(x.plataforma)}</td><td>${esc(x.periodo)}</td><td>${esc(x.uso)}</td><td class="m">${esc(x.monto)} ${esc(x.moneda || f.moneda)}</td><td>${x.cobrado === true ? '✓' : '—'}</td></tr>`).join('')}</tbody></table>${f.filas.length > TOPE.tabla ? `<p class="ayuda">Se muestran las primeras ${TOPE.tabla} de ${f.filas.length} filas.</p>` : ''}` : '';
+    $('filas').innerHTML = f.filas.length ? `<table class="t"><thead><tr><th>#</th><th>Identificador</th><th>Plataforma</th><th>Periodo</th><th>Uso</th><th class="m">Monto</th><th>Cobrado</th><th>Recibió</th></tr></thead><tbody>${f.filas.slice(0, TOPE.tabla).map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.isrc || x.iswc || x.titulo)}</td><td>${esc(x.plataforma)}</td><td>${esc(x.periodo)}</td><td>${esc(x.uso)}</td><td class="m">${esc(x.monto)} ${esc(x.moneda || f.moneda)}</td><td>${x.cobrado === true ? '✓ ' + esc(x.fechaCobro || '') : '—'}</td><td>${esc(L.RECEPTORES[String(x.receptor || 'qshow').toLowerCase()] || x.receptor)}</td></tr>`).join('')}</tbody></table>${f.filas.length > TOPE.tabla ? `<p class="ayuda">Se muestran las primeras ${TOPE.tabla} de ${f.filas.length} filas.</p>` : ''}` : '';
   }
 
   function pintarConfig() {
     const ts = titulares();
-    $('talentos').innerHTML = `<table class="t"><thead><tr><th>Titular</th><th>Comisión %</th><th>Mandato firmado</th><th>Cuenta validada</th></tr></thead><tbody>${ts.map((t, i) => {
+    $('talentos').innerHTML = `<table class="t"><thead><tr><th>Titular</th><th>Comisión %</th><th>Mandato firmado</th><th>Derechos que cubre</th><th>Plazo de pago (días hábiles)</th><th>Vigencia del mandato</th><th>Cuenta validada</th></tr></thead><tbody>${ts.map((t, i) => {
       const c = obj(propio(config.talentos, t.nombre)) ? propio(config.talentos, t.nombre) : {};
       return `<tr data-t="${i}"><td><b>${esc(t.nombre)}</b><br><span class="ayuda" style="margin:0">${esc([...t.tipos].join(', '))}</span></td>
         <td><input data-k="comision" inputmode="decimal" value="${esc(c.comision)}" placeholder="20" aria-label="Comisión de ${esc(t.nombre)}" style="width:80px"></td>
         <td><input type="checkbox" data-k="mandato" ${c.mandato ? 'checked' : ''} aria-label="Mandato firmado de ${esc(t.nombre)}"></td>
+        <td style="white-space:nowrap">${['autor', 'interprete', 'productor'].map(d => `<label class="chk" style="margin:0 8px 0 0;display:inline-flex;gap:4px;font-size:12px"><input type="checkbox" data-der="${d}" ${Array.isArray(c.derechos) && c.derechos.includes(d) ? 'checked' : ''} aria-label="${esc(L.TIPOS[d])} en el mandato de ${esc(t.nombre)}">${esc(L.TIPOS[d].split(' ')[0])}</label>`).join('')}</td>
+        <td><input data-k="diasPago" inputmode="numeric" value="${esc(c.diasPago)}" placeholder="Cláusula 7a" aria-label="Plazo de pago de ${esc(t.nombre)}" style="width:90px"></td>
+        <td style="white-space:nowrap"><input type="date" data-k="vigenciaInicio" value="${esc(c.vigenciaInicio)}" aria-label="Inicio de vigencia del mandato de ${esc(t.nombre)}" style="width:140px"> a <input type="date" data-k="vigenciaFin" value="${esc(c.vigenciaFin)}" aria-label="Fin de vigencia del mandato de ${esc(t.nombre)}" style="width:140px"></td>
         <td><input type="checkbox" data-k="cuentaValidada" ${c.cuentaValidada ? 'checked' : ''} aria-label="Cuenta validada de ${esc(t.nombre)}"></td></tr>`;
     }).join('')}</tbody></table>`;
     const gs = (obra.grabaciones || []).filter(g => g && g.isrc);
@@ -103,7 +106,7 @@
     $('retenciones').innerHTML = `<table class="t"><thead><tr><th>Renglón</th><th>Tasa %</th><th>Base</th><th>Activa</th></tr></thead><tbody>${rs.map((r, i) => `<tr data-r="${i}"><td><b>${esc(r.nombre)}</b></td>
       <td><input data-k="tasa" inputmode="decimal" value="${esc(r.tasa)}" placeholder="Por validar" aria-label="Tasa de ${esc(r.nombre)}" style="width:100px"></td>
       <td><select data-k="base" aria-label="Base de ${esc(r.nombre)}"><option value="bruto" ${r.base !== 'bruto_menos_comision' ? 'selected' : ''}>Bruto</option><option value="bruto_menos_comision" ${r.base === 'bruto_menos_comision' ? 'selected' : ''}>Bruto menos comisión</option></select></td>
-      <td><input type="checkbox" data-k="activa" ${r.activa && r.id !== 'iva_ret' ? 'checked' : ''} ${r.id === 'iva_ret' ? 'disabled title="No se calcula en este MVP"' : ''} aria-label="Activar ${esc(r.nombre)}"></td></tr><tr><td colspan="4" class="nota" style="border-bottom:1px solid var(--lin)">${esc(r.nota)}</td></tr>`).join('')}</tbody></table>`;
+      <td><input type="checkbox" data-k="activa" ${r.activa && r.id !== 'iva_ret' && r.id !== 'extranjero' ? 'checked' : ''} ${r.id === 'iva_ret' || r.id === 'extranjero' ? 'disabled title="No se descuenta en este MVP"' : ''} aria-label="Activar ${esc(r.nombre)}"></td></tr><tr><td colspan="4" class="nota" style="border-bottom:1px solid var(--lin)">${esc(r.nota)}</td></tr>`).join('')}</tbody></table>`;
   }
 
   function leerConfig() {
@@ -111,7 +114,9 @@
     const talentos = Object.create(null);
     document.querySelectorAll('#talentos tr[data-t]').forEach(tr => {
       const t = ts[+tr.dataset.t]; if (!t) return;
-      talentos[t.nombre] = { comision: tr.querySelector('[data-k=comision]').value.trim(), mandato: tr.querySelector('[data-k=mandato]').checked, cuentaValidada: tr.querySelector('[data-k=cuentaValidada]').checked };
+      talentos[t.nombre] = { comision: tr.querySelector('[data-k=comision]').value.trim(), mandato: tr.querySelector('[data-k=mandato]').checked, cuentaValidada: tr.querySelector('[data-k=cuentaValidada]').checked,
+        derechos: [...tr.querySelectorAll('[data-der]')].filter(x => x.checked).map(x => x.dataset.der), diasPago: tr.querySelector('[data-k=diasPago]').value.trim(),
+        vigenciaInicio: tr.querySelector('[data-k=vigenciaInicio]').value, vigenciaFin: tr.querySelector('[data-k=vigenciaFin]').value };
     });
     const pactos = Object.create(null);
     document.querySelectorAll('#pactos input[data-isrc]').forEach(i => { if (i.value.trim()) pactos[i.dataset.isrc] = i.value.trim(); });
@@ -145,6 +150,7 @@
 
   function pintar(ecNombre, ocultar) {
     res.resumen.forEach(m => { m.porPagar = res.pagos.filter(p => p.moneda === m.moneda && p.estado !== 'pendiente' && p.estado !== 'pagado').reduce((t, p) => t + p.neto, 0); });
+    res.alertas = L.alertasVigentes(res);
     const rojos = res.alertas.filter(a => a.nivel === 'rojo').length, ambar = res.alertas.length - rojos;
     const sem = rojos ? 'rojo' : ambar ? 'ambar' : 'verde';
     const resumen = res.resumen.map(m => `<div class="card"><h2><span class="mon">${esc(m.moneda)}</span>Resumen en ${esc(m.moneda)}</h2>
@@ -154,7 +160,7 @@
         <tr><td>· Reportado, por cobrar</td><td class="m">${esc(m.porCobrarExacto)}</td></tr>
         <tr><td>Repartido a titulares</td><td class="m">${f(m.repartido)}</td></tr>
         <tr><td>Sin repartir</td><td class="m">${f(m.sinRepartir)}</td></tr>
-        <tr class="frac"><td>Fracciones por truncado: saldo pendiente a favor de los titulares, que debe entregárseles (CCF, art. 2570). No es ingreso de QShow; en este MVP no tiene fecha de pago</td><td class="m">${esc(m.fraccionesExacto)}</td></tr>
+        <tr class="frac"><td>Fracciones por truncado: saldo a favor de los titulares, que debe entregárseles (CCF, art. 2570). No es ingreso de QShow; se lleva por titular y se arrastra al siguiente periodo</td><td class="m">${esc(m.fraccionesExacto)}</td></tr>
         <tr class="tot"><td>Cuadre</td><td class="m">${m.cuadra ? '✓ cuadra exacto' : '✗ no cuadra'}</td></tr>
         <tr><td>Bruto de talentos administrados (cobrado)</td><td class="m">${f(m.bruto)}</td></tr>
         <tr><td>Comisiones de QShow</td><td class="m">${f(m.comision)}</td></tr>
@@ -162,6 +168,7 @@
         <tr><td>Retenciones</td><td class="m">${f(m.retenciones)}</td></tr>
         <tr class="tot"><td>Neto a talentos</td><td class="m">${f(m.neto)}</td></tr>
         <tr><td>Neto en revisión o autorizado, aún sin pagar</td><td class="m">${f(m.porPagar)}</td></tr>
+        ${m.porCobrarMandante ? `<tr><td>Comisión e IVA por cobrar a mandantes (cobró su apoderado)</td><td class="m">${f(m.porCobrarMandante)}</td></tr>` : ''}
       </tbody></table></div></div>`).join('');
     const alertas = res.alertas.length ? `<div class="card"><h2>Alertas (${res.alertas.length})</h2>${res.alertas.map(a => `<div class="hz ${esc(a.nivel)}"><b>${esc(a.titulo)}</b><p>${esc(a.detalle)}</p>${fund(a.fund)}</div>`).join('')}</div>` : '';
     const pagos = res.pagos.map(p => {
@@ -173,6 +180,9 @@
         <div class="cifras"><div><span>Bruto cobrado</span><b>${f(p.bruto)}</b></div><div><span>Comisión ${esc(p.comisionPct || '')} + IVA</span><b>${f(p.comision + p.iva)}</b></div><div><span>Retenciones</span><b>${ret}</b></div><div><span>Neto</span><b>${f(p.neto)}</b></div></div>
         ${p.porCobrar ? `<div class="revs">Reportado por cobrar (no se paga ni causa comisión): ${f(p.porCobrar)}</div>` : ''}
         ${p.noAdministrado ? `<div class="revs">Fuera del mandato (no administrado): ${f(p.noAdministrado)}${p.cobradoSinMandato ? ` · de ello ya cobrado: ${f(p.cobradoSinMandato)}, a entregar o devolver` : ''}</div>` : ''}
+        ${p.porCobrarMandante ? `<div class="revs">Vía apoderado: ${esc(p.porCobrarMandante.nota)} Comisión ${f(p.porCobrarMandante.comision)} + IVA ${f(p.porCobrarMandante.iva)} sobre ${f(p.porCobrarMandante.base)}.</div>` : ''}
+        ${p.vence ? `<div class="revs" style="${p.vencido && p.estado !== 'pagado' ? 'color:var(--rojo);font-weight:700' : ''}">Plazo de pago: ${esc(p.vence)} (${esc(p.diasPago)} días hábiles desde el cobro)${p.vencido && p.estado !== 'pagado' ? ' · VENCIDO' : ''}</div>` : ''}
+        <div class="revs">Saldo en fracciones a su favor: ${esc(p.saldoFraccionesExacto)}</div>
         ${p.motivos.length ? `<ul class="motivos">${p.motivos.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
         ${p.revisores.length ? `<div class="revs">Revisó: ${p.revisores.map(esc).join(' · ')}</div>` : ''}
         ${p.comprobante ? `<div class="revs">Comprobante: ${esc(p.comprobante)}</div>` : ''}
@@ -207,11 +217,13 @@
       <div class="ec-cab"><div><h3>Estado de cuenta</h3><div class="ayuda" style="margin:0">${esc(ec.talento)} · Obra "${esc(ec.obra)}" · ${esc(new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }))}</div></div><img src="img/qshow-logo.jpg" alt="¿QShow?"></div>
       ${ec.monedas.map(m => `<h4><span class="mon">${esc(m.moneda)}</span>Estado: ${esc(m.estado)}</h4>
         <div class="tabla-w"><table class="t"><thead><tr><th>Concepto</th>${ocultar ? '' : '<th class="m">Participación</th>'}<th class="m">Monto</th></tr></thead><tbody>
-        ${m.renglones.map(r => `<tr><td><b>${esc(r.concepto)}</b><br><span class="ayuda" style="margin:0">${esc(r.detalle)}</span></td>${ocultar ? '' : `<td class="m">${esc(r.participacion)}</td>`}<td class="m">${esc(r.monto)}</td></tr>`).join('') || `<tr><td colspan="${ocultar ? 2 : 3}">Sin cobros confirmados en este periodo.</td></tr>`}
+        ${m.renglones.map(r => `<tr><td><b>${esc(r.concepto)}</b><br><span class="ayuda" style="margin:0">${esc(r.detalle)}<br>Del renglón reportado de ${esc(r.totalCubeta)} · fila(s) ${esc(r.filas.join(', '))}${r.fechaCobro ? ' · cobrado el ' + esc(r.fechaCobro) : ''}</span></td>${ocultar ? '' : `<td class="m">${esc(r.participacion)}</td>`}<td class="m">${esc(r.monto)}</td></tr>`).join('') || `<tr><td colspan="${ocultar ? 2 : 3}">Sin cobros confirmados en este periodo.</td></tr>`}
         <tr class="tot"><td${ocultar ? '' : ' colspan="2"'}>Total cobrado a tu favor</td><td class="m">${esc(m.bruto)}</td></tr>
         ${m.deducciones.map(d => `<tr><td${ocultar ? '' : ' colspan="2"'}>Menos: ${esc(d.concepto)}</td><td class="m">${esc(d.monto)}</td></tr>`).join('')}
         <tr class="tot"><td${ocultar ? '' : ' colspan="2"'}>Neto a pagar</td><td class="m">${esc(m.neto)} ${esc(m.moneda)}</td></tr>
         </tbody></table></div>
+        <p class="revs">Saldo en fracciones a tu favor: ${esc(m.saldoFracciones)} ${esc(m.moneda)} (se acumula de un periodo a otro).${m.vence ? ' Fecha límite de pago: ' + esc(m.vence) + '.' : ''}</p>
+        ${m.porCobrarMandante ? `<p class="revs">${esc(m.porCobrarMandante.nota)} Sobre ${esc(m.porCobrarMandante.base)}: ${m.porCobrarMandante.comision ? 'comisión ' + esc(m.porCobrarMandante.comision) + ' + IVA ' + esc(m.porCobrarMandante.iva) + ' = ' : ''}${esc(m.porCobrarMandante.total)} ${esc(m.moneda)}.</p>` : ''}
         ${m.porCobrar ? `<p class="revs">Reportado, aún por cobrar: ${esc(m.porCobrar)} ${esc(m.moneda)}. Se liquidará cuando se reciba.</p>` : ''}
         ${m.motivos.length ? `<ul class="motivos">${m.motivos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${m.comprobante ? `<p class="revs">Pagado. Comprobante: ${esc(m.comprobante)}</p>` : ''}`).join('')}
