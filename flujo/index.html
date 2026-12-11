@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿QShow? / Ruta de trabajo y diagrama de flujo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cob:#2855C7;--cob-l:#E8EEFB;--gra:#23262B;--gra-2:#4A4F57;--gra-3:#8A9099;--cla:#F5F6FA;--lin:#E3E6EC;--amb:#B26A00;--amb-l:#FFF3DF;--ver:#1F7A4D;--ver-l:#E5F4EC;--f:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);color:var(--gra);background:#fff}
+.page{width:1440px;margin:0 auto;padding:40px 48px 60px}
+header{display:flex;align-items:center;gap:28px;border-bottom:1px solid var(--lin);padding-bottom:18px}
+header img{height:54px;mix-blend-mode:multiply}
+header .sep{width:2px;height:44px;background:var(--gra)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.sub{font-size:14px;color:var(--gra-2);margin-top:4px}
+h2{font-size:22px;font-weight:800;margin:40px 0 14px}
+p.tx{font-size:14px;line-height:1.55;color:var(--gra-2);max-width:1100px}
+.legend{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 8px;font-size:12.5px;align-items:center}
+.legend span{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border-radius:3px;border:1.5px solid}
+#chart{position:relative;margin-top:16px}
+#chart svg{position:absolute;inset:0;z-index:1}
+#chart .n,#chart .lab{z-index:2}
+.lane-h{position:absolute;top:0;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;border-radius:8px 8px 0 0}
+.lane-bg{position:absolute;top:44px;border-left:1px dashed #D5D9E0}
+.band{position:absolute;left:0;border-top:1px solid var(--lin)}
+.band b{position:absolute;left:6px;top:10px;font-size:12px;color:var(--cob);width:118px;line-height:1.3}
+.band b i{display:block;font-style:normal;font-size:24px;font-weight:800;color:var(--gra)}
+.n{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.3;font-weight:600;padding:6px 12px}
+.n.p{border:1.6px solid;border-radius:9px;background:#fff}
+.n.t{border-radius:30px;color:#fff;font-weight:700}
+.n.d{background:none}
+.n.d:before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--c);z-index:0}
+.n.d:after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#fff;z-index:0}
+.n.d span{position:relative;z-index:1;padding:0 34px;font-size:11.5px}
+.n.x{border:1.6px dashed var(--amb);border-radius:9px;background:var(--amb-l);color:#6B4200}
+.n .ia{font-style:normal;position:absolute;top:-9px;right:-8px;background:var(--cob);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;z-index:2}
+.lab{position:absolute;font-size:11px;font-weight:800;background:#fff;padding:0 4px}
+.lab.si{color:var(--ver)}.lab.no{color:#B3261E}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th{text-align:left;background:var(--gra);color:#fff;padding:10px 12px;font-weight:700}
+td{padding:10px 12px;border-bottom:1px solid var(--lin);vertical-align:top;line-height:1.45}
+td:first-child{font-weight:800;color:var(--cob);white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:var(--cob-l);color:var(--cob);margin:2px 4px 2px 0}
+.tag.l{background:#EDEEF1;color:var(--gra-2)}
+.reglas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.reglas div{background:var(--cla);border:1px solid var(--lin);border-radius:10px;padding:16px 18px;font-size:13px;line-height:1.5;color:var(--gra-2)}
+.reglas b{display:block;color:var(--gra);font-size:14px;margin-bottom:6px}
+footer{margin-top:40px;border-top:1px solid var(--lin);padding-top:12px;font-size:11px;color:var(--gra-3);display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <img src="../assets/qshow-logo.jpg" alt="¿QShow?"><span class="sep"></span>
+  <div><h1>Ruta de trabajo: cómo funciona QShow</h1>
+  <p class="sub">Del registro del talento al pago de sus regalías. Diagrama de flujo por responsable · LEGAL AI HACKATHON BY LAWGIC · v1.0 · 11-dic-2026</p></div>
+</header>
+
+<h2>1. Diagrama de flujo</h2>
+<p class="tx">Cada carril es un responsable. Los rombos son decisiones: si la respuesta es <b>No</b>, el expediente no avanza; se corrige o queda pendiente. Ningún paso se da por aprobado sin evidencia. Los pasos marcados <b style="color:var(--cob)">IA</b> los propone la inteligencia artificial y siempre los confirma una persona.</p>
+<div class="legend">
+  <span><i class="sw" style="border-color:var(--gra);background:#fff;border-radius:6px"></i>Actividad</span>
+  <span><i class="sw" style="border-color:var(--gra);transform:rotate(45deg) scale(.8)"></i>Decisión</span>
+  <span><i class="sw" style="border-color:var(--amb);background:var(--amb-l);border-style:dashed"></i>Corrección o pendiente</span>
+  <span><i class="sw" style="background:var(--gra);border-color:var(--gra);border-radius:10px"></i>Inicio / fin</span>
+  <span><i class="tag" style="margin:0">IA</i>Asistido por IA, validado por persona</span>
+</div>
+<div id="chart"></div>
+
+<h2>2. Ruta de trabajo por etapa</h2>
+<table>
+<tr><th style="width:150px">Etapa</th><th>Qué pasa</th><th style="width:330px">Entregable del sistema</th><th style="width:270px">Marco de referencia</th></tr>
+<tr><td>A · Acceso</td><td>El talento conoce el servicio, crea su cuenta, acepta el aviso de privacidad y arma su expediente (perfil, identificación y cuenta de pago). El modo demo usa sólo datos ficticios.</td><td>Cuenta con consentimientos separados; expediente con estado por documento (enviado, por revisar, validado).</td><td>LFPDPPP (aviso, consentimiento y derechos ARCO).</td></tr>
+<tr><td>B · Repertorio</td><td>Se capturan obras, autores y porcentajes, y sus grabaciones. La IA identifica qué derechos genera cada obra y cada fonograma y detecta porcentajes que no suman 100 % o choques de titularidad.</td><td>Ficha por obra con ISWC, ISRC, autoría declarada y semáforo de titularidad; lista de obras sin registro.</td><td>LFDA: derechos patrimoniales del autor, de los artistas intérpretes y de los productores de fonogramas; Registro Público del Derecho de Autor (INDAUTOR).</td></tr>
+<tr><td>C · Contrato</td><td>El equipo define el alcance del mandato (obras, territorio, vigencia y facultades). El talento lee un resumen en lenguaje claro y firma. Un revisor valida firma y facultades antes de administrar.</td><td>Contrato con resumen claro, expediente de firma y facultades activas por obra.</td><td>LFDA (transmisión y licencia de derechos patrimoniales); Código Civil (mandato).</td></tr>
+<tr><td>D · Reportes</td><td>Se importan sólo reportes autorizados (The MLC, distribuidora, sociedades de gestión). El sistema normaliza, separa monedas y elimina duplicados; luego empata cada línea con el repertorio por ISRC/ISWC.</td><td>Usos e importes por obra, plataforma y periodo; cola de líneas no identificadas.</td><td>Formatos de The MLC y de la distribuidora; reglas de conciliación propias.</td></tr>
+<tr><td>E · Pago</td><td>Se calcula bruto, deducciones pactadas y neto. Sin cobro confirmado y cuenta validada, el pago queda pendiente. Doble revisión, pago y comprobante. El talento lo ve en su dashboard.</td><td>Liquidación trazable, comprobante adjunto y estado de cuenta del talento.</td><td>Contrato firmado; retenciones fiscales aplicables a regalías.</td></tr>
+</table>
+<p class="tx" style="font-size:12px;margin-top:10px">⚖️ VALIDAR: las referencias normativas son de orientación para el diseño; cada artículo se precisa y verifica antes de usarse en un documento jurídico.</p>
+
+<h2>3. Ruta de implementación</h2>
+<table>
+<tr><th style="width:150px">Fase</th><th>Qué se construye</th><th style="width:330px">Resultado</th></tr>
+<tr><td>Hackathon (MVP)</td><td><span class="tag">Etapa B</span><span class="tag">Etapa D</span><span class="tag">Etapa E</span> Captura de una obra, diagnóstico de derechos con IA, importación de un reporte de muestra, conciliación por ISRC y liquidación ilustrativa. Todo con datos ficticios.</td><td>Demo navegable de punta a punta en 3 minutos.</td></tr>
+<tr><td>Piloto</td><td><span class="tag">Etapa A</span><span class="tag">Etapa C</span> Cuentas reales, expediente, aviso de privacidad, contrato con resumen claro y firma; doble revisión de pagos.</td><td>Primeros talentos con expediente validado.</td></tr>
+<tr><td>Producto</td><td><span class="tag l">Integraciones</span> Importación periódica de reportes, alertas de obras sin registro, financiamiento de registros como producto aparte y portal interno del equipo.</td><td>Operación continua con trazabilidad completa.</td></tr>
+</table>
+
+<h2>4. Reglas que el sistema nunca rompe</h2>
+<div class="reglas">
+  <div><b>Evidencia antes que estado</b>Subir un archivo no lo valida. Cada aprobación guarda quién, cuándo y con qué documento.</div>
+  <div><b>Reportado no es cobrado</b>Un importe del reporte no acredita que el dinero llegó. Sólo el comprobante y la conciliación sustentan el pago.</div>
+  <div><b>La IA propone, la persona decide</b>La IA clasifica derechos y detecta conflictos; un abogado confirma titularidad y facultades.</div>
+</div>
+
+<footer><span>¿QShow? · Propuesta conceptual / Datos ilustrativos</span><span>Ingeniería Jurídica Digital</span></footer>
+</div>
+
+<script>
+const LANES=[['T','Talento','#23262B'],['S','QShow · sistema e IA','#2855C7'],['J','Equipo jurídico y operación','#4A4F57'],['R','Revisor','#1F7A4D']];
+const X0=140, LW=305, TOP=60, RH=106, W=LW*4+X0;
+const lx=l=>X0+LANES.findIndex(a=>a[0]===l)*LW+LW/2;
+const col=l=>LANES.find(a=>a[0]===l)[2];
+const ry=r=>TOP+44+r*RH+RH/2;
+
+const N=[
+ [1,'T',0,'t','Entra a la web pública de QShow'],
+ [2,'T',1,'p','Crea su cuenta y acepta el aviso de privacidad'],
+ [3,'S',2,'d','¿Eligió modo demo?'],
+ ['3d','T',2,'t','Recorrido con datos ficticios'],
+ [4,'T',3,'p','Arma su expediente: perfil, identificación y cuenta de pago'],
+ [5,'S',4,'d','¿Expediente completo y legible?',1],
+ ['5n','J',4,'x','Pide corrección; el estado sigue pendiente'],
+ [6,'T',5,'p','Captura obras, autores, porcentajes y grabaciones'],
+ [7,'S',6,'p','Identifica derechos: autor, intérprete y productor de fonograma',1],
+ [8,'S',7,'d','¿Suman 100 % y sin conflicto de titularidad?',1],
+ ['8n','J',7,'x','Revisión jurídica de titularidad'],
+ [9,'S',8,'d','¿La obra está registrada ante INDAUTOR?'],
+ ['9n','J',8,'x','Prepara el registro (opción de financiarlo)'],
+ [10,'J',9,'p','Define alcance: obras, territorio, vigencia y facultades'],
+ [11,'T',10,'p','Lee el resumen claro y firma el contrato'],
+ [12,'R',11,'d','¿Firma y facultades válidas?'],
+ ['12n','J',11,'x','Aclaración o corrección del contrato'],
+ [13,'J',12,'p','Importa reportes autorizados: The MLC, distribuidora, sociedades'],
+ [14,'S',13,'p','Normaliza, separa USD y MXN, elimina duplicados'],
+ [15,'S',14,'d','¿Coincide con ISRC / ISWC del repertorio?',1],
+ ['15n','J',14,'x','Cola de no identificados: revisión manual'],
+ [16,'S',15,'p','Asigna usos e importes por obra y periodo'],
+ [17,'S',16,'p','Calcula liquidación: bruto − deducciones pactadas = neto'],
+ [18,'R',17,'d','¿Cobro confirmado y cuenta validada?'],
+ ['18n','J',17,'x','Queda pendiente; no se simula el pago'],
+ [19,'R',18,'p','Doble revisión y autorización del pago'],
+ [20,'J',19,'p','Paga y adjunta el comprobante'],
+ [21,'T',20,'t','Consulta su dashboard, estado de cuenta y derechos ARCO'],
+];
+const SZ={p:[240,64],t:[240,52],d:[270,96],x:[230,64]};
+const pos={};N.forEach(([id,l,r,t])=>{const [w,h]=SZ[t];pos[id]={x:lx(l),y:ry(r),w,h,t}});
+
+const E=[[1,2],[2,3],[3,'3d','Sí','h'],[3,4,'No'],[4,5],[5,'5n','No','h'],['5n',4,'','u'],[5,6,'Sí'],[6,7],[7,8],[8,'8n','No','h'],['8n',9],[8,9,'Sí'],[9,'9n','No','h'],['9n',10],[9,10,'Sí'],[10,11],[11,12],[12,'12n','No','h'],['12n',11,'','u'],[12,13,'Sí'],[13,14],[14,15],[15,'15n','No','h'],['15n',16],[15,16,'Sí'],[16,17],[17,18],[18,'18n','No','h'],[18,19,'Sí'],[19,20],[20,21]];
+
+const H=TOP+44+21*RH+20;
+const ch=document.getElementById('chart');ch.style.width=W+'px';ch.style.height=H+'px';
+let html='';
+const BANDS=[['A','Acceso',0,5],['B','Repertorio',5,9],['C','Contrato',9,12],['D','Reportes',12,16],['E','Liquidación y pago',16,21]];
+BANDS.forEach(([k,t,a,b],i)=>{html+=`<div class="band" style="top:${TOP+44+a*RH}px;height:${(b-a)*RH}px;width:${W}px;background:${i%2?'#fff':'#FAFBFD'}"><b><i>${k}</i>${t}</b></div>`});
+LANES.forEach(([k,t,c],i)=>{const x=X0+i*LW;html+=`<div class="lane-h" style="left:${x+4}px;width:${LW-8}px;top:${TOP}px;background:${c}">${t}</div><div class="lane-bg" style="left:${x}px;height:${H-TOP-44}px"></div>`});
+N.forEach(([id,l,r,t,txt,ia])=>{const p=pos[id];const c=col(l);
+ let st=`left:${p.x-p.w/2}px;top:${p.y-p.h/2}px;width:${p.w}px;height:${p.h}px;`;
+ if(t==='p')st+=`border-color:${c};`;if(t==='t')st+=`background:${c};`;if(t==='d')st+=`--c:${c};`;
+ const badge=ia?(t==='d'?'<i class="ia" style="top:6px;right:58px">IA</i>':'<i class="ia">IA</i>'):'';
+ html+=`<div class="n ${t}" style="${st}">${t==='d'?`<span>${txt}</span>`:txt}${badge}</div>`});
+let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A4F57"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B26A00"/></marker></defs>`;
+const labs=[];
+E.forEach(([f,t,lab='',m='v'])=>{const a=pos[f],b=pos[t];let d,dash='',mk='a',stroke='#4A4F57';
+ if(m==='h'){const dir=b.x>a.x?1:-1;const x1=a.x+dir*a.w/2,x2=b.x-dir*b.w/2;d=`M${x1},${a.y} L${x2},${b.y}`;labs.push([lab,x1+dir*18-(dir<0?18:0),a.y-18]);}
+ else if(m==='u'){const yT=b.y;const x2=b.x+(a.x>b.x?b.w/2:-b.w/2);d=`M${a.x},${a.y-a.h/2} L${a.x},${yT} L${x2},${yT}`;dash='stroke-dasharray="5 4"';mk='b';stroke='#B26A00';}
+ else{const y1=a.y+a.h/2,y2=b.y-b.h/2;if(Math.abs(a.x-b.x)<1)d=`M${a.x},${y1} L${b.x},${y2}`;else{const ym=y2-18;d=`M${a.x},${y1} L${a.x},${ym} L${b.x},${ym} L${b.x},${y2}`;}
+   if(lab)labs.push([lab,a.x+8,y1+2]);}
+ svg+=`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.6" ${dash} marker-end="url(#${mk})"/>`;});
+svg+='</svg>';
+labs.forEach(([t,x,y])=>{if(t)html+=`<span class="lab ${t==='Sí'?'si':'no'}" style="left:${x}px;top:${y}px">${t}</span>`});
+ch.innerHTML=svg+html;
+</script>
+</body>
+</html>

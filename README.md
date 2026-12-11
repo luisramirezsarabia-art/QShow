@@ -32,6 +32,12 @@ Quien crea o interpreta música rara vez sabe qué derechos tiene, quién los co
 - [Presentación en HTML](propuesta-visual/index.html) (se avanza con las flechas del teclado).
 - [Versión en PDF](propuesta-visual/QShow_Propuesta_Visual_Web_y_Movil_v1.0_2026-12-11.pdf).
 
+## Ruta de trabajo
+
+Diagrama de flujo por responsable (talento, QShow, equipo jurídico y revisor), etapas A–E y ruta de implementación:
+
+- [Diagrama en HTML](flujo/index.html) · [PDF](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.pdf) · [PNG](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.png)
+
 ## Estado
 
 🚧 Arranque del repositorio. La estructura y el código se irán agregando durante el hackathon.
