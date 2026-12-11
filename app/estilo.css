@@ -77,3 +77,14 @@ input:focus,select:focus{outline:2px solid var(--cob);border-color:var(--cob)}
 @media print{header,#form,.acciones,.ej{display:none!important}main{display:block}body{background:#fff}}
 .btn:focus-visible,.ej button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
 @media (max-width:640px){input,select{font-size:16px}}
+
+/* Navegación entre etapas */
+.etapas{display:flex;flex-wrap:wrap;gap:6px;padding:10px 28px;background:#fff;border-bottom:1px solid var(--lin);font-size:12px}
+.etapas a{padding:6px 12px;border-radius:20px;border:1px solid var(--lin);color:var(--gra-2);text-decoration:none;font-weight:600}
+.etapas a b{color:var(--cob)}
+.etapas a:hover{border-color:var(--cob);color:var(--cob)}
+.etapas a[aria-current="page"]{background:var(--cob);border-color:var(--cob);color:#fff}
+.etapas a[aria-current="page"] b{color:#fff}
+.etapas a:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.talentoA{background:var(--cob-l);border:1px solid var(--lin);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+@media (max-width:640px){.etapas{padding:8px 14px}}

@@ -117,6 +117,17 @@
     else diagnosticar();
   });
 
+  /* ---------- talento dado de alta en la Etapa A ---------- */
+  try {
+    const t = JSON.parse(localStorage.getItem('qshow.etapaA.talento'));
+    if (t && typeof t === 'object' && (t.nombreArtistico || t.nombreLegal)) {
+      const box = $('talentoA');
+      const b = document.createElement('b'); b.textContent = String(t.nombreArtistico || t.nombreLegal);
+      box.append('Talento de la Etapa A: ', b, t.folio ? ` · folio ${String(t.folio)}` : '', '. Captura aquí sus obras.');
+      box.hidden = false;
+    }
+  } catch (e) { /* sin alta previa o almacenamiento bloqueado */ }
+
   let guardada = null;
   try { guardada = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { /* nada */ }
   try { cargar(guardada && typeof guardada === 'object' ? guardada : EJEMPLOS.vacio); } catch (e) { cargar(EJEMPLOS.vacio); }
