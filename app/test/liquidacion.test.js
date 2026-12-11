@@ -1,0 +1,272 @@
+// Pruebas de la liquidación (etapa E): node app/test/liquidacion.test.js
+const assert = require('assert');
+const L = require('../liquidacion.js');
+const M = require('../motor.js');
+const C = require('../contrato.js');
+let ok = 0;
+const t = (nombre, fn) => { fn(); ok++; console.log('✓', nombre); };
+const hoy = new Date('2026-12-11');
+
+const obra = () => ({
+  titulo: 'Flor de mi corazón', iswc: 'T-034.524.680-1', registro: '03-2026-000000000001-01',
+  autores: [{ nombre: 'Ana Ruiz', rol: 'letra', pct: 60 }, { nombre: 'Beto Lara', rol: 'música', pct: 40 }],
+  grabaciones: [{ version: 'Original', interprete: 'Ana Ruiz', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00001', anio: 2024 }]
+});
+const talento = (extra) => Object.assign({ mandato: true, comision: '20', cuentaValidada: true }, extra || {});
+const fila = (x) => Object.assign({ iswc: 'T-034.524.680-1', plataforma: 'Plataforma Demo', periodo: '2026-10', uso: 'comunicacion_publica', cobrado: true }, x);
+const pago = (r, nombre, moneda) => r.pagos.find(p => p.nombre === nombre && p.moneda === (moneda || 'MXN'));
+const res = (filas, extra) => L.liquidar(Object.assign({ obra: obra(), cruce: { moneda: 'MXN', filas }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento(), 'Sello Demo, S.A.': talento() } }, extra || {}));
+
+/* ---------- números ---------- */
+t('Montos exactos: texto, número y rechazo de formatos ambiguos', () => {
+  assert.strictEqual(L.aUnidades('1234.5678'), 12345678000000n);
+  assert.strictEqual(L.aUnidades(0.1), 1000000000n);
+  assert.strictEqual(L.aUnidades('-5'), null);
+  assert.strictEqual(L.aUnidades('1,000.00'), null);
+  assert.strictEqual(L.aUnidades('1e3'), null);
+  assert.strictEqual(L.aUnidades('0.12345678901'), null);
+  assert.strictEqual(L.fmt(123456789), '1,234,567.89');
+  assert.strictEqual(L.fmtExacto(L.aUnidades('0.0099')), '0.0099');
+});
+
+/* ---------- truncado y fracciones ---------- */
+t('Truncado al centavo: 100.00 entre 33.3333/33.3333/33.3334 da 33.33 c/u y 0.01 de fracciones', () => {
+  const o = obra();
+  o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra y música', pct: '33.3333' }, { nombre: 'Beto Lara', rol: 'letra y música', pct: '33.3333' }, { nombre: 'Caro Díaz', rol: 'letra y música', pct: '33.3334' }];
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100.00' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento(), 'Caro Díaz': talento() } });
+  r.pagos.forEach(p => assert.strictEqual(p.bruto, 3333));
+  const m = r.resumen[0];
+  assert.strictEqual(m.repartido, 9999);
+  assert.strictEqual(m.fraccionesExacto, '0.01');
+  assert.strictEqual(m.fraccionesCentavos, 1);
+  assert.ok(m.cuadra);
+});
+t('Nunca redondea: 0.99 al 50 % da 0.49 y 0.01 a fracciones (no 0.50)', () => {
+  const o = obra(); o.autores = [{ nombre: 'Ana Ruiz', pct: 50 }, { nombre: 'Beto Lara', pct: 50 }];
+  const r = L.liquidar({ obra: o, cruce: { filas: [fila({ monto: '0.99', moneda: 'MXN' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
+  assert.strictEqual(pago(r, 'Ana Ruiz').bruto, 49);
+  assert.strictEqual(r.resumen[0].fraccionesExacto, '0.01');
+});
+t('Fracción de centavo del reporte se conserva exacta en fracciones', () => {
+  const r = res([fila({ monto: '10.0099' })]);
+  assert.strictEqual(pago(r, 'Ana Ruiz').bruto, 600);
+  assert.strictEqual(pago(r, 'Beto Lara').bruto, 400);
+  assert.strictEqual(r.resumen[0].fraccionesExacto, '0.0099');
+  assert.strictEqual(r.resumen[0].fraccionesCentavos, 0);
+  assert.ok(r.resumen[0].cuadra);
+});
+t('Comisión e IVA truncados; neto = bruto − comisión − IVA', () => {
+  const o = obra(); o.autores = [{ nombre: 'Ana Ruiz', pct: '33.33' }, { nombre: 'Beto Lara', pct: '66.67' }];
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100.00' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.bruto, 3333);
+  assert.strictEqual(a.comision, 666);   // 666.6 → 666
+  assert.strictEqual(a.iva, 106);        // 106.56 → 106
+  assert.strictEqual(a.neto, 3333 - 666 - 106);
+});
+t('Art. 133: comunicación pública del fonograma sin pacto, 50/50', () => {
+  const r = res([fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '800.01', plataforma: 'Radio Demo' })]);
+  const ana = pago(r, 'Ana Ruiz'), sello = pago(r, 'Sello Demo, S.A.');
+  assert.strictEqual(ana.bruto, 40000); assert.strictEqual(sello.bruto, 40000);
+  assert.ok(ana.lineas[0].pct.startsWith('50') && ana.lineas[0].fuente === 'LFDA, art. 133');
+  assert.strictEqual(r.resumen[0].fraccionesExacto, '0.01');
+});
+t('Streaming del fonograma sin pacto: queda sin repartir', () => {
+  const r = res([fila({ isrc: 'MX-A12-24-00001', monto: '500', uso: 'puesta_a_disposicion' })]);
+  assert.strictEqual(r.pagos.length, 0);
+  assert.strictEqual(r.resumen[0].sinRepartir, 50000);
+  assert.ok(r.alertas.some(a => a.titulo.startsWith('Sin repartir')));
+  const r2 = res([fila({ isrc: 'MX-A12-24-00001', monto: '500', uso: 'puesta_a_disposicion' })], { pactos: { 'MX-A12-24-00001': '25' } });
+  assert.strictEqual(pago(r2, 'Ana Ruiz').bruto, 12500);
+  assert.strictEqual(pago(r2, 'Sello Demo, S.A.').bruto, 37500);
+});
+t('El pacto general no desplaza el art. 133 en comunicación pública; un pacto específico sí', () => {
+  const f = fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '100' });
+  assert.strictEqual(pago(res([f], { pactos: { 'MX-A12-24-00001': '25' } }), 'Ana Ruiz').bruto, 5000);
+  assert.strictEqual(pago(res([f], { pactos: { 'MX-A12-24-00001': { general: '25', comunicacion_publica: '40' } } }), 'Ana Ruiz').bruto, 4000);
+});
+t('Porcentajes que no suman 100: la obra no se reparte', () => {
+  const o = obra(); o.autores[1].pct = 50;
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '10' })] } });
+  assert.strictEqual(r.pagos.length, 0);
+  assert.strictEqual(r.resumen[0].sinRepartir, 1000);
+});
+t('Reparto legal sin porcentajes (arts. 80 y 81): letra 50 %, música 50 % entre dos', () => {
+  const o = obra(); o.autores = [{ nombre: 'Ana Ruiz', rol: 'letra' }, { nombre: 'Beto Lara', rol: 'música' }, { nombre: 'Caro Díaz', rol: 'música' }];
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '1.00' })] }, talentos: {} });
+  assert.deepStrictEqual(r.pagos.map(p => [p.nombre, p.lineas[0].centavos]).sort(), [['Ana Ruiz', 50], ['Beto Lara', 25], ['Caro Díaz', 25]]);
+  assert.ok(r.alertas.some(a => a.titulo === 'Reparto legal de la obra'));
+});
+t('Fila de otra obra: sin repartir y no entra a ningún talento', () => {
+  const r = res([fila({ iswc: 'T-999.999.999-9', monto: '5' })]);
+  assert.strictEqual(r.pagos.length, 0);
+  assert.strictEqual(r.sinRepartir[0].centavos, 500);
+});
+t('Filas inválidas se rechazan con motivo y no suman', () => {
+  const r = res([fila({ monto: '-3' }), fila({ monto: '1,000.00' }), fila({ monto: '10', moneda: 'pesos' }), fila({ monto: '10' })]);
+  assert.strictEqual(r.rechazadas.length, 3);
+  assert.strictEqual(r.resumen[0].totalCentavos, 1000);
+});
+
+/* ---------- multimoneda ---------- */
+t('Multimoneda: cada moneda se liquida por separado y nunca se mezclan', () => {
+  const r = res([fila({ monto: '100' }), fila({ monto: '10.5', moneda: 'USD' })]);
+  assert.deepStrictEqual(r.resumen.map(m => m.moneda), ['MXN', 'USD']);
+  assert.strictEqual(pago(r, 'Ana Ruiz', 'MXN').bruto, 6000);
+  assert.strictEqual(pago(r, 'Ana Ruiz', 'USD').bruto, 630);
+  const ec = L.estadoDeCuenta(r, 'Ana Ruiz');
+  assert.deepStrictEqual(ec.monedas.map(m => m.moneda), ['MXN', 'USD']);
+  r.resumen.forEach(m => assert.ok(m.cuadra));
+});
+
+/* ---------- estados del pago ---------- */
+t('Cuenta no validada: el pago queda pendiente', () => {
+  const r = res([fila({ monto: '100' })], { talentos: { 'Ana Ruiz': talento({ cuentaValidada: false }), 'Beto Lara': talento() } });
+  assert.strictEqual(pago(r, 'Ana Ruiz').estado, 'pendiente');
+  assert.ok(pago(r, 'Ana Ruiz').motivos.some(m => m.includes('cuenta bancaria')));
+  assert.strictEqual(pago(r, 'Beto Lara').estado, 'por_revisar');
+});
+t('Sin cobro confirmado: pendiente y sin comisión', () => {
+  const r = res([fila({ monto: '100', cobrado: false })]);
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.estado, 'pendiente');
+  assert.strictEqual(a.bruto, 0); assert.strictEqual(a.comision, 0); assert.strictEqual(a.porCobrar, 6000);
+});
+t('Sin mandato: pendiente y no se cobra comisión', () => {
+  const r = res([fila({ monto: '100' })], { talentos: { 'Beto Lara': talento() } });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.estado, 'pendiente'); assert.strictEqual(a.comision, 0); assert.strictEqual(a.noAdministrado, 6000);
+});
+t('Retención activa sin tasa: pendiente; con tasa capturada, renglón separado', () => {
+  const ret = [{ id: 'isr', nombre: 'Retención de ISR', tasa: '', base: 'bruto', activa: true }];
+  const r = res([fila({ monto: '100' })], { retenciones: ret });
+  assert.strictEqual(pago(r, 'Ana Ruiz').estado, 'pendiente');
+  ret[0].tasa = '10';
+  const r2 = res([fila({ monto: '100' })], { retenciones: ret });
+  const a = pago(r2, 'Ana Ruiz');
+  assert.strictEqual(a.retenciones[0].centavos, 600);
+  assert.strictEqual(a.neto, 6000 - 1200 - 192 - 600);
+});
+t('Doble revisión: dos revisores distintos antes de pagado', () => {
+  const r = res([fila({ monto: '100' })]);
+  let p = pago(r, 'Ana Ruiz');
+  assert.strictEqual(L.pagar(p, 'comprobante.pdf').ok, false);
+  let x = L.revisar(p, 'Laura Méndez'); assert.ok(x.ok); p = x.pago;
+  assert.strictEqual(p.estado, 'en_revision');
+  assert.strictEqual(L.revisar(p, 'laura mendez').ok, false);    // mismo revisor con otra escritura
+  assert.strictEqual(L.pagar(p, 'comprobante.pdf').ok, false);
+  x = L.revisar(p, 'Mario Torres'); assert.ok(x.ok); p = x.pago;
+  assert.strictEqual(p.estado, 'autorizado');
+  assert.strictEqual(L.pagar(p, 'C:\\pagos\\comp.pdf').ok, false);
+  assert.strictEqual(L.pagar(p, '../comp.pdf').ok, false);
+  assert.strictEqual(L.pagar(p, '<img src=x>.pdf').ok, false);
+  x = L.pagar(p, 'SPEI 0001 Ana.pdf'); assert.ok(x.ok);
+  assert.strictEqual(x.pago.estado, 'pagado');
+  assert.strictEqual(L.revisar(x.pago, 'Otra Persona').ok, false);
+});
+t('Un pago pendiente no se puede revisar', () => {
+  const r = res([fila({ monto: '100', cobrado: false })]);
+  assert.strictEqual(L.revisar(pago(r, 'Ana Ruiz'), 'Laura').ok, false);
+});
+t('Registro guardado: se reaplica; si cambian los montos, se invalida', () => {
+  const r = res([fila({ monto: '100' })]);
+  let p = L.revisar(pago(r, 'Ana Ruiz'), 'Laura').pago; p = L.revisar(p, 'Mario').pago; p = L.pagar(p, 'spei.pdf').pago;
+  r.pagos = r.pagos.map(q => q.id === p.id ? p : q);
+  const reg = L.registroDe(r);
+  assert.strictEqual(pago(L.aplicarRegistro(res([fila({ monto: '100' })]), reg), 'Ana Ruiz').estado, 'pagado');
+  const otro = pago(L.aplicarRegistro(res([fila({ monto: '101' })]), reg), 'Ana Ruiz');
+  assert.strictEqual(otro.estado, 'pendiente');            // ya hubo un pago: no se paga dos veces
+  assert.ok(otro.motivos.some(m => m.includes('spei.pdf')));
+  let q = L.revisar(pago(res([fila({ monto: '100' })]), 'Beto Lara'), 'Laura').pago; q = L.revisar(q, 'Mario').pago;
+  const reg2 = L.registroDe({ pagos: [q] });
+  const otraCom = res([fila({ monto: '100' })], { talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento({ comision: '25' }) } });
+  assert.strictEqual(pago(L.aplicarRegistro(otraCom, reg2), 'Beto Lara').estado, 'por_revisar'); // cambió la comisión: las revisiones no valen
+  assert.ok(L.pagar(L.revisar(L.revisar(pago(res([fila({ monto: '100' })]), 'Ana Ruiz'), 'Rita').pago, 'Hugo').pago, 'pago [1] #2.pdf').ok);
+});
+
+t('Pacto de 0 % para el intérprete: no se reparte (art. 117 bis)', () => {
+  const r = res([fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '100', uso: 'reproduccion' })], { pactos: { 'MX-A12-24-00001': '0' } });
+  assert.strictEqual(r.pagos.length, 0);
+  assert.ok(r.sinRepartir.some(s => /117 bis/.test(s.motivo)));
+});
+t('Obra por encargo: el streaming se reparte a autores con alerta; la reproducción no', () => {
+  const o = obra(); o.encargo = true; o.comitente = 'Agencia Demo';
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100', uso: 'puesta_a_disposicion' }), fila({ monto: '50', uso: 'reproduccion' })] }, talentos: { 'Ana Ruiz': talento(), 'Beto Lara': talento() } });
+  assert.strictEqual(pago(r, 'Ana Ruiz').bruto, 6000);
+  assert.ok(r.alertas.some(a => /streaming tratado como comunicación pública/.test(a.titulo)));
+  assert.ok(r.sinRepartir.some(s => s.centavos === 5000 && /encargo/i.test(s.motivo)));
+});
+t('Dinero cobrado sin mandato: alerta roja de entrega o devolución', () => {
+  const r = res([fila({ monto: '100' })], { talentos: { 'Ana Ruiz': talento() } });
+  const b = pago(r, 'Beto Lara');
+  assert.strictEqual(b.estado, 'pendiente');
+  assert.strictEqual(b.cobradoSinMandato, 4000);
+  assert.ok(r.alertas.some(a => a.nivel === 'rojo' && /sin mandato: Beto Lara/.test(a.titulo)));
+});
+t('Revisor con caracteres invisibles no cuenta como otro revisor; claves __proto__ ignoradas', () => {
+  const p = L.revisar(pago(res([fila({ monto: '100' })]), 'Ana Ruiz'), 'Laura').pago;
+  assert.strictEqual(L.revisar(p, 'Laura\u200b').ok, false);
+  assert.strictEqual(L.revisar(p, '<b>x</b>').ok, false);
+  const r = L.liquidar({ obra: obra(), cruce: { moneda: 'MXN', filas: [fila({ monto: '100' })] }, talentos: JSON.parse('{"__proto__":{"mandato":true,"comision":"20","cuentaValidada":true}}') });
+  assert.ok(r.pagos.every(q => q.estado === 'pendiente'));
+  assert.strictEqual({}.mandato, undefined);
+});
+
+t('Pacto simbólico (<1 %) avisa; retención de IVA activa no se aplica', () => {
+  const r = res([fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '100', uso: 'reproduccion' })], { pactos: { 'MX-A12-24-00001': '0.5' }, retenciones: L.RETENCIONES_BASE.map(x => Object.assign({}, x, x.id === 'iva_ret' ? { activa: true, tasa: '10.6667' } : {})) });
+  assert.ok(r.alertas.some(a => /pacto simbólico/.test(a.titulo)));
+  assert.ok(r.alertas.some(a => a.titulo === 'Retención de IVA no aplicada'));
+  assert.ok(r.pagos.every(p => p.retencionTotal === 0));
+});
+/* ---------- estado de cuenta ---------- */
+t('Estado de cuenta: ocultar porcentajes no muestra % ni comisión desglosada', () => {
+  const r = res([fila({ monto: '100' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '50' })]);
+  const con = L.estadoDeCuenta(r, 'Ana Ruiz');
+  assert.ok(JSON.stringify(con).includes('%'));
+  assert.ok(con.monedas[0].deducciones.some(d => d.concepto.startsWith('Comisión de QShow')));
+  const sin = L.estadoDeCuenta(r, 'ana ruiz', { ocultarPorcentajes: true });
+  assert.ok(!JSON.stringify(sin).includes('%'));
+  assert.ok(!sin.monedas[0].renglones.some(x => 'participacion' in x));
+  assert.deepStrictEqual(sin.monedas[0].deducciones.map(d => d.concepto), ['Administración de QShow (comisión e IVA)']);
+  assert.strictEqual(sin.monedas[0].neto, con.monedas[0].neto);
+  const m = con.monedas[0];
+  assert.strictEqual(m.bruto, '85.00');     // 60.00 de la obra + 25.00 de la mitad del fonograma
+});
+
+/* ---------- integración con la etapa C ---------- */
+t('Mandato desde QShowContrato.preparar: facultad de cobrar y derechos', () => {
+  const o = obra();
+  const params = { talento: 'Ana Ruiz', derechos: ['autor'], territorio: 'Todo el mundo', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] };
+  const prep = C.preparar(o, M.diagnosticar(o, hoy), params, hoy);
+  const cfg = L.desdeContratoC(prep, params, { cuentaValidada: true });
+  assert.strictEqual(cfg.mandato, true); assert.strictEqual(cfg.comision, '20');
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '100' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '50' })] }, talentos: [cfg] });
+  const a = pago(r, 'Ana Ruiz');
+  assert.strictEqual(a.bruto, 6000);          // sólo la parte de autor
+  assert.strictEqual(a.noAdministrado, 2500); // la de intérprete no está en el mandato
+  assert.strictEqual(a.estado, 'pendiente');
+  const sinCobrar = L.desdeContratoC(C.preparar(o, M.diagnosticar(o, hoy), Object.assign({}, params, { facultades: ['reportes'] }), hoy), params);
+  assert.strictEqual(sinCobrar.mandato, false);
+});
+t('Monto total fuera de rango: alerta controlada, sin excepción', () => {
+  const r = res(Array.from({ length: 100 }, () => fila({ monto: '999999999999.99' })));
+  assert.ok(r.alertas.some(a => a.titulo === 'No se pudo liquidar'));
+});
+t('Autor con 0 % pactado: no bloquea la obra y no genera renglón', () => {
+  const o = obra(); o.autores[0].pct = 100; o.autores[1].pct = 0;
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '10' })] }, talentos: { 'Ana Ruiz': talento() } });
+  assert.strictEqual(pago(r, 'Ana Ruiz').bruto, 1000); assert.ok(!pago(r, 'Beto Lara'));
+});
+t('Moneda en blanco toma la del cruce; nombres con distinta escritura avisan', () => {
+  const o = obra(); o.grabaciones[0].interprete = 'Ana  Ruíz';
+  const r = L.liquidar({ obra: o, cruce: { moneda: 'MXN', filas: [fila({ monto: '10', moneda: ' ' }), fila({ isrc: 'MX-A12-24-00001', iswc: '', monto: '10' })] } });
+  assert.strictEqual(r.rechazadas.length, 0);
+  assert.ok(r.alertas.some(a => a.titulo === 'Mismo titular con distinta escritura'));
+});
+t('Sin obra ni cruce: no truena y avisa', () => {
+  const r = L.liquidar({});
+  assert.strictEqual(r.pagos.length, 0);
+  assert.ok(r.alertas.some(a => a.titulo === 'Sin cruce de reportes'));
+  assert.doesNotThrow(() => JSON.stringify(r));
+});
+console.log(`\n${ok} pruebas aprobadas`);
