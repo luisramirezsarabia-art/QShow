@@ -11,14 +11,16 @@
     mandato: { cita: 'Código Civil Federal, art. 2546', texto: 'El mandato es un contrato por el que el mandatario se obliga a ejecutar por cuenta del mandante los actos jurídicos que éste le encarga.' },
     apoderado: { cita: 'LFDA, art. 195; Reglamento de la LFDA, art. 9', texto: 'Los derechos patrimoniales pueden ejercerse de manera directa, por conducto de apoderado o a través de una sociedad de gestión colectiva.' },
     apoderadoAutorizado: { cita: 'LFDA, art. 196; Reglamento de la LFDA, arts. 109 a 113', texto: 'Para quienes pueden ser socios de una sociedad de gestión colectiva, el apoderado debe ser persona física autorizada por INDAUTOR; el poder no es sustituible ni delegable, debe tener el contenido mínimo del art. 111 del Reglamento, se avisa al Instituto y el apoderado no puede realizar las actividades reservadas a las sociedades de gestión.' },
-    mercantil: { cita: 'Código de Comercio, arts. 75 y 273; LFDA, art. 10', texto: 'Si el mandatario es comerciante y administra por comisión, el mandato aplicado a actos de comercio se reputa comisión mercantil. La LFDA remite, en lo no previsto, al Código Civil Federal y al Código de Comercio.' },
-    gastos: { cita: 'Código Civil Federal, arts. 2577 a 2579', texto: 'Salvo pacto, el mandante debe anticipar y reembolsar los gastos del mandatario aunque el negocio no salga bien, indemnizarlo de daños y perjuicios, y el mandatario puede retener lo que es objeto del mandato hasta que se le pague.' },
-    forma: { cita: 'Código Civil Federal, arts. 2555 y 2556', texto: 'Según el interés del negocio, el mandato debe otorgarse en escritura pública o carta poder ratificada ante notario, o en escrito privado firmado ante dos testigos.' },
+    mercantil: { cita: 'Código de Comercio, arts. 75, fr. X, 273 y 274; LFDA, art. 10', texto: 'El mandato aplicado a actos concretos de comercio se reputa comisión mercantil; son mercantiles las empresas de comisiones y agencias, y basta que la comisión conste por escrito. La LFDA remite, en lo no previsto, al Código de Comercio y al Código Civil Federal.' },
+    derivada: { cita: 'LFDA, art. 78', texto: 'Las obras derivadas, como los arreglos, se protegen en lo que tengan de originales y requieren autorización del titular del derecho patrimonial sobre la obra primigenia.' },
+    sgc: { cita: 'LFDA, art. 195', texto: 'Quien ya dio mandato a una sociedad de gestión colectiva no puede ejercer por sí, ni por otro, los derechos que la sociedad administra, salvo que revoque ese mandato.' },
+    gastos: { cita: 'Código Civil Federal, arts. 2577 a 2579; Código de Comercio, arts. 305 y 306', texto: 'Salvo pacto, el mandante debe anticipar los gastos si el mandatario lo pide y reembolsarlos aunque el negocio no salga bien, con tal que el mandatario esté exento de culpa; debe indemnizarlo de daños y perjuicios, y el mandatario puede retener lo que es objeto del mandato hasta que se le pague. En la comisión mercantil, los gastos se pagan de contado con interés y los efectos en poder del comisionista quedan afectos a su pago.' },
+    forma: { cita: 'Código Civil Federal, arts. 2555 y 2556; Código de Comercio, art. 274', texto: 'En el mandato civil, si el interés del negocio excede de mil veces el salario mínimo, se otorga en escritura pública o carta poder ratificada ante notario, juez o autoridad administrativa; por debajo basta escrito privado ante dos testigos. En la comisión mercantil basta el escrito.' },
     pleitos: { cita: 'Código Civil Federal, arts. 2554 y 2587', texto: 'Para pleitos y cobranzas se requiere poder con esa facultad, y cláusula especial para desistirse o transigir, entre otros actos.' },
-    jurisdiccion: { cita: 'LFDA, arts. 10 y 213', texto: 'En lo no previsto rigen el Código Civil Federal y el Código de Comercio; en controversias son competentes los tribunales federales o, a elección del actor, los locales.' },
-    lesion: { cita: 'Código Civil Federal, art. 17', texto: 'Hay lesión cuando alguien, explotando la necesidad, inexperiencia o miseria de otro, obtiene un lucro evidentemente desproporcionado.' },
+    jurisdiccion: { cita: 'LFDA, arts. 10 y 213', texto: 'En lo no previsto rigen el Código de Comercio y el Código Civil Federal; en controversias son competentes los tribunales federales y, cuando sólo afecten intereses particulares, a elección del actor, los locales.' },
+    lesion: { cita: 'Código Civil Federal, art. 17', texto: 'Hay lesión cuando alguien, explotando la suma ignorancia, notoria inexperiencia o extrema miseria de otro, obtiene un lucro excesivo evidentemente desproporcionado; el perjudicado puede pedir la nulidad o la reducción equitativa, más daños y perjuicios, dentro de un año.' },
     cuentas: { cita: 'Código Civil Federal, art. 2569', texto: 'El mandatario debe dar al mandante cuentas exactas de su administración.' },
-    revocacion: { cita: 'Código Civil Federal, arts. 2595 a 2597', texto: 'El mandato termina, entre otras causas, por revocación; el mandante puede revocarlo cuando y como le parezca, salvo excepciones legales, pero quien revoca en tiempo inoportuno debe indemnizar. La revocación debe notificarse a los terceros con quienes trataba el mandatario.' },
+    revocacion: { cita: 'Código Civil Federal, arts. 2595 a 2597; Código de Comercio, art. 307', texto: 'El mandato termina, entre otras causas, por revocación; el mandante puede revocarlo cuando y como le parezca, salvo excepciones legales, pero quien revoca en tiempo inoportuno debe indemnizar. La revocación debe notificarse a los terceros con quienes trataba el mandatario; en la comisión, la revocación comunicada sólo al comisionista no se opone a terceros que la ignoren.' },
     transmision: { cita: 'LFDA, arts. 30 a 33', texto: 'Si en lugar de administrar se transmiten o licencian derechos patrimoniales, el acto debe ser oneroso, temporal y por escrito, y las transmisiones se inscriben en el Registro Público del Derecho de Autor para surtir efectos contra terceros.' },
     encargo: { cita: 'LFDA, arts. 26 bis, 83 y 83 bis', texto: 'En obra por encargo, lo patrimonial corresponde a quien la encargó, salvo pacto; el autor de obra musical conserva la regalía irrenunciable por comunicación o transmisión pública.' },
     edicion: { cita: 'LFDA, arts. 58 y siguientes', texto: 'La parte cedida a una editora se rige por el contrato de edición de obra musical.' },
@@ -79,7 +81,7 @@
 
     if (!derechos.length) bloq('No se eligió ningún derecho', 'Indica qué derechos administrará QShow.');
     if (persona) derechos.forEach(d => {
-      if (!persona.tipos[d]) bloq(`${talento} no es titular de: ${TIPOS[d].toLowerCase()}`, 'Sólo se puede encargar la administración de derechos propios.', F.apoderado);
+      if (!persona.tipos[d]) bloq(`${talento} no es titular de: ${TIPOS[d].toLowerCase()}`, 'Sólo se puede encargar la administración de derechos propios.', null);
     });
 
     // Matices por tipo de titular
@@ -89,20 +91,26 @@
     if (derechos.includes('autor') && comoAutor.length) {
       if (obra.encargo) {
         aviso('Obra por encargo', `Lo patrimonial es de ${obra.comitente || 'quien encargó la obra'}, salvo pacto. El mandato de ${talento} sólo cubre su regalía por comunicación o transmisión pública.`, F.encargo);
-        if (!p.soporte) bloq('Falta el contrato de encargo', 'Sin él no se sabe qué conservó el autor. Adjúntalo antes de armar el mandato.', F.encargo);
+        if (!p.soporteEncargo) bloq('Falta el contrato de encargo', 'Sin él no se sabe qué conservó el autor. Adjúntalo antes de armar el mandato.', F.encargo);
       }
       if (ed) {
         aviso('Hay una editora', `La parte cedida a ${ed.editora} la administra la editora. El mandato sólo cubre lo que ${talento} conservó.`, F.edicion);
-        if (!p.soporte) bloq('Falta el contrato de edición', 'Sin él no se sabe qué porcentaje conservó el autor. Adjúntalo antes de armar el mandato.', F.edicion);
+        if (!p.soporteEdicion) bloq('Falta el contrato de edición', 'Sin él no se sabe qué porcentaje conservó el autor. Adjúntalo antes de armar el mandato.', F.edicion);
       }
-      if (esArreglo) aviso('Es arreglista', 'El mandato cubre sólo el arreglo, no la obra original.', null);
+      if (esArreglo) aviso('Es arreglista', 'El mandato cubre sólo el arreglo, no la obra original; explotarlo requiere autorización del titular de la obra original.', F.derivada);
     }
-    if (derechos.includes('interprete')) aviso('Remuneración irrenunciable del intérprete', 'QShow puede cobrarla por cuenta del talento, pero nunca renunciar a ella ni negociarla a la baja sin su autorización.', F.interprete);
+    if (derechos.includes('interprete')) aviso('Remuneración irrenunciable del intérprete', 'QShow puede cobrarla por cuenta del talento, pero nunca puede renunciar a ella; y no puede pactar montos por debajo sin su autorización por escrito.', F.interprete);
+    if (derechos.includes('interprete') && obra.encargo) aviso('Interpretación por encargo', 'Si el talento participó en la grabación de forma remunerada por encargo, lo patrimonial puede ser de quien lo contrató, salvo pacto; revisa ese contrato.', F.encargo);
 
     // Alcance
     if (!territorio) bloq('Falta el territorio', 'Indica dónde aplica el mandato (por ejemplo, todo el mundo o México y Estados Unidos).');
-    aviso('Apoderado autorizado por INDAUTOR', 'Si el talento es o puede ser socio de una sociedad de gestión colectiva, quien cobre por él debe ser un apoderado persona física autorizado por INDAUTOR. Hay que definir si QShow actúa por un apoderado autorizado o por otra figura.', F.apoderadoAutorizado);
-    aviso('Forma del mandato', 'La cuantía de las regalías es indeterminada: firmar ante dos testigos y, si el interés puede ser alto, ratificar ante notario.', F.forma);
+    if (p.socioSGC === 'si') {
+      if (!(p.apoderado || '').trim() || !(p.oficio || '').trim()) bloq('Falta el apoderado autorizado', 'El talento es o puede ser socio de una sociedad de gestión colectiva: quien cobre por él debe ser un apoderado persona física autorizado por INDAUTOR. Captura su nombre y el número de oficio de autorización.', F.apoderadoAutorizado);
+      aviso('Mandato previo a una sociedad de gestión', 'Si el talento ya dio mandato a una sociedad de gestión colectiva (por ejemplo SACM, ANDI o SOMEXFON), QShow no puede cobrar lo que ésta administra salvo que el talento lo revoque.', F.sgc);
+    } else if (p.socioSGC !== 'no') {
+      bloq('Falta definir si es socio de una sociedad de gestión', 'De eso depende si se necesita un apoderado persona física autorizado por INDAUTOR (LFDA art. 196) y si hay un mandato previo que impida cobrar.', [F.apoderadoAutorizado, F.sgc]);
+    }
+    aviso('Forma del mandato', 'Como comisión mercantil basta el escrito; si se tratara como mandato civil, la cuantía de las regalías es indeterminada y conviene ratificar ante notario, juez o autoridad administrativa.', F.forma);
     aviso('Tratamiento fiscal', 'Lo que QShow recibe por cuenta del talento no es ingreso propio; definir con contador la facturación por cuenta de terceros, el IVA de la comisión y las retenciones aplicables.', null);
     if (vig === null || vig <= 0) bloq('Falta la vigencia', 'Indica cuántos años dura el mandato.');
     else if (vig > 5) aviso('Vigencia larga', `${vig} años. Conviene un plazo corto con renovación, y explicarlo en el resumen al talento.`, null);
@@ -137,22 +145,23 @@
         `Aplica en ${terr} durante ${anios}.`,
         `QShow se queda con ${pct} más IVA de lo que efectivamente cobre. Si no cobra nada, no pagas comisión, y los gastos de gestión corren por cuenta de QShow salvo que tú autorices otros por escrito.`,
         'Cada mes recibes un estado de cuenta con lo cobrado, de dónde vino y lo que te toca.',
-        'QShow no puede firmar licencias exclusivas, pedir anticipos a tu nombre ni renunciar a lo que la ley dice que es irrenunciable sin tu permiso por escrito.',
-        p.exclusiva ? 'Es exclusivo: mientras dure, nadie más puede administrar lo mismo. Puedes terminarlo cuando quieras por escrito; si lo haces en un momento que cause daño a QShow, la ley permite reclamarte una indemnización.' : 'No es exclusivo y puedes terminarlo cuando quieras, por escrito.'
+        'QShow no puede firmar licencias exclusivas ni pedir anticipos a tu nombre sin tu permiso por escrito, y nunca puede renunciar a lo que la ley dice que es irrenunciable.',
+        (p.exclusiva ? 'Es exclusivo: mientras dure, nadie más puede administrar lo mismo. ' : 'No es exclusivo. ') + 'Puedes terminarlo cuando quieras, por escrito. Lo que ya se generó y QShow cobre después lleva la misma comisión, y si lo terminas en un momento inoportuno que cause daño, la ley permite reclamarte una indemnización.'
       ];
 
       const clausulas = [
         { titulo: 'Partes', texto: `Mandante: ${t}${p.personaMoral ? `, representada por ${P('REPRESENTANTE DEL MANDANTE')}` : ''}, con RFC ${P('RFC')} y domicilio en ${P('DOMICILIO')}. Mandatario: ${P('RAZÓN SOCIAL DE QSHOW')}, representada por ${P('REPRESENTANTE')}.` },
-        { titulo: 'Primera. Objeto', texto: 'El mandante encarga al mandatario, que acepta, administrar por cuenta y en nombre del mandante los derechos indicados en la cláusula segunda. Si el mandatario es comerciante, este mandato se rige además como comisión mercantil. Este contrato no transmite, cede ni licencia derechos patrimoniales; el mandante conserva su titularidad.', fund: [F.mandato, F.mercantil, F.apoderado, F.apoderadoAutorizado, F.transmision] },
+        { titulo: 'Primera. Objeto', texto: 'El mandante encarga al mandatario, que acepta, administrar por cuenta y en nombre del mandante los derechos indicados en la cláusula segunda. Por tratarse de actos de comercio, este mandato se reputa comisión mercantil. Este contrato no transmite, cede ni licencia derechos patrimoniales; el mandante conserva su titularidad.', fund: [F.mandato, F.mercantil, F.apoderado, F.transmision] },
         { titulo: 'Segunda. Obras y derechos', texto: `Obra: "${titulo}"${obra && obra.iswc ? `, ISWC ${obra.iswc}` : ''}${obra && obra.registro ? `, registro INDAUTOR ${obra.registro}` : ''}. Derechos: ${ders1}.${alcanceAutor}${grabs.length ? ' Grabaciones: ' + grabs.map(g => `${g.version || 'sin nombre'}${g.isrc ? ' (ISRC ' + g.isrc + ')' : ''}`).join('; ') + '.' : ''}` },
         { titulo: 'Tercera. Facultades', texto: (facs.length ? facs.map((f, i) => `${i + 1}. ${f}.`).join(' ') : P('FACULTADES')) + ' Este mandato no incluye facultades para pleitos, desistimiento ni transacción; para litigar se otorgará poder especial.', fund: [F.pleitos] },
+        ...(p.socioSGC === 'si' ? [{ titulo: 'Tercera bis. Apoderado autorizado', texto: `Las facultades se ejercen por conducto de ${(p.apoderado || '').trim() || P('APODERADO')}, persona física autorizada por INDAUTOR con oficio ${(p.oficio || '').trim() || P('OFICIO')}, respecto de las modalidades de explotación siguientes: reproducción, comunicación pública y puesta a disposición${ders.length ? ' de ' + ders1 : ''}. Este poder no es sustituible ni delegable, es revocable en todo tiempo, y el apoderado dará aviso a INDAUTOR dentro de los 30 días siguientes.`, fund: [F.apoderadoAutorizado] }] : []),
         { titulo: 'Cuarta. Límites', texto: LIMITES.join(' ') },
         { titulo: 'Quinta. Territorio y vigencia', texto: `Territorio: ${terr}. Vigencia: ${anios} a partir de la firma${p.exclusiva ? ', con carácter exclusivo' : ', sin exclusividad'}.` },
-        { titulo: 'Sexta. Contraprestación', texto: `El mandatario cobrará ${pct} de las cantidades efectivamente recibidas por cuenta del mandante, más el IVA correspondiente. El mandatario absorbe los gastos de ejecución del mandato y renuncia al reembolso, indemnización y retención previstos en los arts. 2577 a 2579 del Código Civil Federal, salvo gastos que el mandante autorice por escrito.`, fund: [F.gastos] },
+        { titulo: 'Sexta. Contraprestación', texto: `El mandatario cobrará ${pct} de las cantidades efectivamente recibidas por cuenta del mandante, más el IVA correspondiente. El mandatario absorbe los gastos de ejecución del mandato y renuncia al reembolso, indemnización y retención previstos en los arts. 2577 a 2579 del Código Civil Federal y 305 y 306 del Código de Comercio, salvo gastos que el mandante autorice por escrito.`, fund: [F.gastos] },
         { titulo: 'Séptima. Cuentas y pagos', texto: `El mandatario entregará cada mes un estado de cuenta con el origen y monto de lo cobrado y pagará al mandante su parte dentro de los ${P('DÍAS')} días hábiles siguientes a que el pago se acredite, a la cuenta que el mandante designe por escrito.`, fund: [F.cuentas] },
-        { titulo: 'Octava. Terminación', texto: `El mandante puede revocar este mandato en todo tiempo, por escrito. El aviso de ${P('DÍAS DE AVISO')} días naturales sirve para ordenar la liquidación y no condiciona la revocación. Las regalías generadas antes de la revocación y cobradas después se liquidan conforme a la cláusula séptima, con la misma comisión. El mandatario notificará la revocación a plataformas, distribuidoras y sociedades con las que haya tratado.`, fund: [F.revocacion] },
+        { titulo: 'Octava. Terminación', texto: `El mandante puede revocar este mandato en todo tiempo, por escrito. El aviso de ${P('DÍAS DE AVISO')} días naturales sirve para ordenar la liquidación y no condiciona la revocación. Las regalías generadas antes de la revocación y cobradas por el mandatario después se liquidan conforme a la cláusula séptima, con la misma comisión. El mandatario notificará la revocación a plataformas, distribuidoras y sociedades con las que haya tratado.`, fund: [F.revocacion] },
         { titulo: 'Novena. Datos personales', texto: 'El mandatario tratará los datos del mandante conforme a su aviso de privacidad, que el mandante declara conocer.', fund: [F.datos] },
-        { titulo: 'Décima. Ley y jurisdicción', texto: `Este contrato se rige por la Ley Federal del Derecho de Autor y su Reglamento y, en lo no previsto, por el Código Civil Federal y el Código de Comercio. Son competentes los tribunales federales o, a elección del actor, los locales de ${P('CIUDAD')}.`, fund: [F.jurisdiccion] },
+        { titulo: 'Décima. Ley y jurisdicción', texto: `Este contrato se rige por la Ley Federal del Derecho de Autor y su Reglamento y, en lo no previsto, por el Código de Comercio y, supletoriamente, por el Código Civil Federal. Son competentes los tribunales federales y, cuando sólo se afecten intereses particulares, a elección del actor, los locales de ${P('CIUDAD')}.`, fund: [F.jurisdiccion] },
         { titulo: 'Firmas', texto: `Firmado en ${P('CIUDAD')} el ${P('FECHA DE FIRMA')} (borrador generado el ${fecha}). Mandante: ${t}. Mandatario: ${P('REPRESENTANTE')}. Testigos: ${P('TESTIGO 1')} y ${P('TESTIGO 2')}.`, fund: [F.forma] }
       ];
 
@@ -160,7 +169,7 @@
         'La identificación oficial coincide con el nombre del titular en el diagnóstico.',
         'El talento leyó el resumen claro antes de firmar (queda constancia).',
         'Firmas autógrafas del mandante, del mandatario y de dos testigos, con fecha (o ratificación ante notario si el interés lo exige).',
-        'Definido si QShow cobra por apoderado persona física autorizado por INDAUTOR (LFDA art. 196) o por otra figura.',
+        p.socioSGC === 'si' ? 'Oficio de autorización del apoderado verificado y aviso a INDAUTOR programado dentro de 30 días (Reglamento de la LFDA, arts. 111 y 113).' : 'Confirmado por escrito que el talento no es socio de una sociedad de gestión colectiva.',
         'Las facultades y derechos firmados coinciden con el diagnóstico de la etapa B.',
         'Aviso de privacidad aceptado.',
         'Se llenaron todos los datos en rojo del contrato.'

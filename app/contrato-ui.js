@@ -43,7 +43,7 @@
 
   function armar() {
     const sel = personas[+$('talento').value];
-    const p = { talento: sel ? sel.nombre : '', derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, soporte: $('soporte').checked, personaMoral: $('personaMoral').checked, facultades: marcados('#facultades') };
+    const p = { talento: sel ? sel.nombre : '', derechos: marcados('#derechos'), territorio: $('territorio').value, vigencia: $('vigencia').value, comision: $('comision').value, exclusiva: $('exclusiva').checked, soporteEncargo: $('soporteEncargo').checked, soporteEdicion: $('soporteEdicion').checked, socioSGC: $('socioSGC').value, apoderado: $('apoderado').value, oficio: $('oficio').value, personaMoral: $('personaMoral').checked, facultades: marcados('#facultades') };
     const r = C.preparar(obra, diag, p);
     const sem = r.puede ? (r.avisos.length ? 'ambar' : 'verde') : 'rojo';
     const tit = r.puede ? 'Listo para revisión del abogado' : 'Todavía no se puede armar';
@@ -79,5 +79,6 @@
       a.download = `QShow_contrato_${(obra.titulo || 'obra').replace(/[^\wáéíóúñ]+/gi, '_')}.json`; a.click();
     };
   }
+  $('socioSGC').onchange = () => { $('boxApoderado').style.display = $('socioSGC').value === 'si' ? 'block' : 'none'; };
   $('armar').onclick = armar;
 })();
