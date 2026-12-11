@@ -85,11 +85,11 @@
     apoderado: { cita: 'LFDA, arts. 195 y 196; RLFDA, arts. 109 a 112 ⚖️ VALIDAR', texto: 'Los legitimados eligen ejercer sus derechos en forma individual, por apoderado o a través de la sociedad; si dieron mandato a la sociedad, no cobran por sí mismos salvo que lo revoquen (art. 195). Si el socio opta por apoderado, éste debe ser persona física autorizada por el Instituto y el poder no es sustituible ni delegable (art. 196; RLFDA 109-112).' },
     apoderadoQShow: { cita: 'Conclusión de QShow ⚖️ VALIDAR', texto: 'Por lo anterior, QShow, persona moral, no puede ser el apoderado del socio ante una sociedad de gestión mexicana: lo que ésta paga lo cobra el socio o su apoderado persona física, y QShow sólo concilia. Las sociedades extranjeras (por ejemplo ASCAP, BMI o PRS) se rigen por su propia ley y contratos.' },
     mandato: { cita: 'Código Civil Federal, art. 2562 ⚖️ VALIDAR', texto: 'El mandatario, en el desempeño de su encargo, se sujeta a las instrucciones recibidas del mandante y en ningún caso puede proceder contra disposiciones expresas del mismo.' },
-    modalidades: { cita: 'RLFDA, art. 108 ⚖️ VALIDAR', texto: 'Sólo se ejercen los derechos conferidos expresamente; la modalidad omitida queda reservada al titular.' },
+    modalidades: { cita: 'RLFDA, art. 108 ⚖️ VALIDAR', texto: 'Los apoderados o la sociedad, según el caso, únicamente podrán ejercitar aquellos derechos cuya administración o gestión se les hubiere expresamente conferido.' },
     interprete: { cita: 'LFDA, arts. 117 bis y 133 ⚖️ VALIDAR', texto: 'El intérprete tiene derecho irrenunciable a percibir una remuneración por el uso de sus interpretaciones, incluida su comunicación pública y su puesta a disposición (art. 117 bis). La comunicación pública del fonograma comercial se paga y, sin acuerdo, se divide por partes iguales entre intérpretes y productores (art. 133).' },
     productor: { cita: 'LFDA, arts. 131 y 131 bis ⚖️ VALIDAR', texto: 'El productor de fonogramas tiene el derecho de autorizar o prohibir su reproducción, distribución, puesta a disposición y otros usos, y a percibir una remuneración por su uso o explotación con fines de lucro.' },
     sociedades: { cita: 'Nota práctica ⚖️ VALIDAR', texto: 'En México, la parte de los intérpretes suelen recaudarla ANDI o EJE y la de los productores SOMEXFON; la de los autores, SACM. Cada sociedad paga sólo a sus representados.' },
-    vigencia: { cita: 'Código Civil Federal, arts. 2595, 2604, 2569 y 2570 ⚖️ VALIDAR' + CCOM, texto: 'El mandato termina, entre otras causas, por la revocación (fr. I), la muerte del mandante o del mandatario (fr. III) y el vencimiento del plazo (fr. V). Terminado, lo que haga el mandatario no obliga al mandante (art. 2604, salvo art. 2597); sólo rinde cuentas y entrega lo recibido (arts. 2569-2570).' },
+    vigencia: { cita: 'Código Civil Federal, arts. 2595, 2604, 2569 y 2570 ⚖️ VALIDAR' + CCOM, texto: 'El mandato termina, entre otras causas, por la revocación (fr. I), la muerte del mandante o del mandatario (fr. III) y el vencimiento del plazo (fr. V). Terminado, lo que el mandatario, sabiendo que ha cesado el mandato, hiciere con un tercero que ignora el término de la procuración, no obliga al mandante, fuera del caso del art. 2597 (art. 2604); sólo rinde cuentas y entrega lo recibido (arts. 2569-2570).' },
     notificacion: { cita: 'Código Civil Federal, art. 2597 ⚖️ VALIDAR' + CCOM, texto: 'Cuando el mandato se dio para tratar con determinada persona, el mandante debe notificarle la revocación, so pena de quedar obligado por los actos del mandatario ejecutados después, si esa persona obró de buena fe (CCF 2597; regla general en contrario: art. 2604; en comisión mercantil, CCom 307).' }
   };
 
@@ -222,8 +222,8 @@
   function codigoTerritorio(t) {
     const s = String(t == null ? '' : t).trim().toUpperCase();
     const n = norm(s).replace(/[^a-z]+/g, ' ').trim();
-    if (/^(mexico|mex)$/.test(n)) return 'MX';
-    if (/^(usa|eua|ee uu|eeuu|estados unidos|united states)$/.test(n)) return 'US';
+    if (/^(mexico|mex|estados unidos mexicanos)$/.test(n)) return 'MX';
+    if (/^(usa|eua|e u a|ee uu|eeuu|estados unidos( de america)?|united states( of america)?)$/.test(n)) return 'US';
     return s;
   }
   // Emisor mexicano o extranjero por el nombre del reporte o la columna de emisor.
@@ -463,7 +463,7 @@
       // Sin fechas de vigencia sólo se acepta en una simulación; con datos reales, una persona lo confirma.
       const vigentes = enTerr.filter((x, i) => vig[i] === 'si' || (vig[i] === 'sinFechas' && simulado));
       if (!vigentes.length) {
-        if (vig.every(v => v === 'despues')) return marca('sinFacultad', `El periodo ${fila.periodo} es posterior a la terminación o revocación del mandato: ya no está cubierto (${F.vigencia.cita}).`, 'No se cobra. Si QShow ya lo recibió y corresponde al talento, se le entrega íntegro sin comisión y se informa en el estado de cuenta (CCF 2570-2571); si corresponde a un tercero, se aclara con el emisor. Nunca se retiene. Notifica la revocación al emisor (CCF 2597; regla general: art. 2604 ⚖️ VALIDAR).');
+        if (vig.every(v => v === 'despues')) return marca('sinFacultad', `El periodo ${fila.periodo} es posterior a la terminación o revocación del mandato: ya no está cubierto (${F.vigencia.cita}).`, 'No se cobra. Si QShow ya lo recibió y corresponde al talento, se le entrega íntegro sin comisión y se informa en el estado de cuenta (CCF 2570-2571); si corresponde a un tercero, se informa al emisor y al talento; entre QShow y el talento, lo recibido en virtud del mandato se entrega aunque no le fuera debido (CCF 2571 ⚖️ VALIDAR). Nunca se retiene. Notifica la revocación al emisor (CCF 2597; regla general: art. 2604 ⚖️ VALIDAR).');
         if (vig.includes('parcial')) return marca('porConfirmar', `El periodo ${fila.periodo} cae en parte dentro y en parte fuera de la vigencia del mandato: hay que prorratear.`, 'Pide al emisor el desglose por mes o prorratea con el equipo.');
         if (vig.includes('terminado')) return marca('porConfirmar', `El periodo cae en la vigencia, pero el mandato ya terminó o fue revocado: terminado, lo que haga QShow no obliga al talento y sólo rinde cuentas y entrega lo recibido (CCF 2569, 2570 y 2604 ⚖️ VALIDAR).`, 'Revisa la cláusula de cobro posterior a la terminación antes de cobrar.');
         if (vig.includes('sinFechas')) return marca('porConfirmar', 'El mandato no trae fechas de vigencia: no se puede verificar que el periodo esté cubierto.', 'Captura en la etapa C la fecha de inicio y de fin del mandato.');
@@ -494,15 +494,16 @@
           if (t.productor && norm(g.productor) === n && cx !== 'interprete') agregar({ nombre: x.titular, tipo: 'productor', pct: null });
         }
       });
-      if (!fila.titulares.length && conexosDuda) return marca('porConfirmar', 'No se sabe si la sociedad que paga es de intérpretes (ANDI o EJE) o de productores (SOMEXFON): cada una paga sólo a los suyos.', 'Pon el nombre de la sociedad en el nombre del archivo o en la columna de emisor.');
+      if (!fila.titulares.length && conexosDuda) return marca('porConfirmar', socExt ? 'No se sabe si la sociedad extranjera que paga lo hace a intérpretes o a productores: confirma con el emisor a quién corresponde el pago.' : 'No se sabe si la sociedad que paga es de intérpretes (ANDI o EJE) o de productores (SOMEXFON): cada una paga sólo a los suyos.', 'Pon el nombre de la sociedad en el nombre del archivo o en la columna de emisor.');
       if (!fila.titulares.length && editora) return marca('porConfirmar', `Hay editora (${editora}): la parte cedida la cobra la editora y el porcentaje de la etapa B es el reparto entre autores, no lo que paga este reporte. Por confirmar con el contrato de edición.`, 'Revisa el contrato de edición antes de cobrar.');
       if (!fila.titulares.length && interpreteSolo) return marca('porConfirmar', 'La distribuidora paga al titular de la cuenta (por lo general el productor). La regalía del intérprete sale de su contrato con el productor; su remuneración irrenunciable por comunicación pública o puesta a disposición (LFDA 117 bis) se cobra a los usuarios, normalmente por su sociedad, no por la distribuidora.', 'Adjunta el contrato artista-productor o confirma quién es el titular de la cuenta.');
       if (!fila.titulares.length) return marca('sinFacultad', `El talento con mandato no participa en ${g ? 'la grabación "' + (g.version || fila.isrc) + '"' : 'esta obra'} con el derecho que paga el reporte.`, 'Revisa quién es el autor, intérprete o productor de esa grabación.');
 
-      if (socExt && fila.territorio === 'MX') return marca('porConfirmar', 'Una sociedad extranjera reporta usos en México: confirma si cobra por reciprocidad de una sociedad mexicana, en cuyo caso lo cobra el socio y QShow sólo concilia.', 'Confirma con el emisor el origen del pago.');
+      if (socExt && fila.territorio === 'MX') return marca('porConfirmar', 'Una sociedad extranjera reporta usos en México: normalmente los recaudó una sociedad mexicana y se los remitió por reciprocidad, y la extranjera los paga a su miembro conforme a su propia ley y contrato. Confirma con el emisor el origen y con el contrato del talento si QShow puede cobrarlos.', 'Confirma con el emisor el origen del pago.');
       if (fila.sociedadMx) {
         return marca('porConfirmar', 'Pago de una sociedad de gestión mexicana: lo cobra el socio (LFDA 195, párr. 3º). QShow sólo concilia; no entra a la liquidación ni genera comisión.', 'Concilia con el estado de cuenta del socio; no se liquida.');
       }
+      if (esSociedad(fila.tipoFuente) && !socExt) return marca('porConfirmar', 'No se identifica la sociedad que paga: si es mexicana (SACM, SOMEXFON, ANDI o EJE), lo cobra el socio y QShow sólo concilia; si es extranjera, se rige por su ley y su contrato.', 'Pon el nombre de la sociedad en el nombre del archivo o en la columna de emisor.');
       fila.cobrable = true;
       if (fila.monto < 0) return marca('ajuste', `Ajuste negativo (${f.tipoMov ? 'el reporte lo marca como: ' + f.tipoMov : 'anulación o devolución'}) de una fila cobrable: resta en la liquidación.`, null);
       fila.estado = 'cruzada';
@@ -548,7 +549,7 @@
     if (!facultades.length) avisos.push('No hay facultades activas de la etapa C: ninguna fila se puede cobrar.');
     if (resumen.sinCruce) avisos.push(`${resumen.sinCruce} fila(s) sin cruce: posibles reclamos u obras que faltan en el repertorio.`);
     if (resumen.duplicada) avisos.push(`${resumen.duplicada} posible(s) duplicado(s): no se suman hasta que el emisor confirme.`);
-    if (resumen.sinFacultad) avisos.push('Lo que no tiene facultades no se cobra. Si QShow ya lo recibió y corresponde al talento, se le entrega íntegro sin comisión y se informa en el estado de cuenta (CCF 2570-2571); si corresponde a un tercero, se aclara con el emisor. Nunca se retiene.');
+    if (resumen.sinFacultad) avisos.push('Lo que no tiene facultades no se cobra. Si QShow ya lo recibió y corresponde al talento, se le entrega íntegro sin comisión y se informa en el estado de cuenta (CCF 2570-2571); si corresponde a un tercero, se informa al emisor y al talento; entre QShow y el talento, lo recibido en virtud del mandato se entrega aunque no le fuera debido (CCF 2571 ⚖️ VALIDAR). Nunca se retiene.');
     if (salida.some(x => x.sociedadMx)) avisos.push('Hay pagos de sociedades de gestión mexicanas: los cobra el socio o su apoderado persona física autorizado (LFDA, arts. 195 y 196; ⚖️ VALIDAR). QShow sólo los concilia; no entran a la liquidación ni generan comisión.');
     if (salida.some(x => x.cobrable && esSociedad(x.tipoFuente))) avisos.push('Hay pagos de sociedades extranjeras cobrables: se rigen por su propia ley y por el contrato con el talento ⚖️ VALIDAR.');
     if (facultades.length && facultades.every(x => !x.fechaInicio && !x.fechaFin && !x.fechaRevocacion)) avisos.push(simulado ? 'Las facultades simuladas no traen fechas de vigencia: en un caso real esas filas quedarían por confirmar.' : 'La etapa C no entrega fechas de vigencia: las filas que cruzan quedan por confirmar hasta capturarlas.');
