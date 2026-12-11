@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿QShow? / Propuesta visual de plataforma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cob:#2855C7; --cob-d:#1E46A8; --cob-l:#E8EEFB;
+  --gra:#23262B; --gra-2:#4A4F57; --gra-3:#8A9099;
+  --cla:#F5F6FA; --lin:#E3E6EC; --crema:#FAF7F2;
+  --amb:#B26A00; --amb-l:#FFF3DF;
+  --f:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#D9DCE2;font-family:var(--f);color:var(--gra)}
+#deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 0 60px}
+.wrap{width:calc(1440px * var(--s));height:calc(900px * var(--s));box-shadow:0 10px 40px rgba(20,25,40,.18)}
+.slide{width:1440px;height:900px;background:#fff;position:relative;overflow:hidden;transform:scale(var(--s));transform-origin:0 0}
+:root{--s:.9}
+
+/* encabezado y pie de lámina */
+.top{position:absolute;left:48px;right:48px;top:28px;display:flex;align-items:center;gap:40px;font-size:13px;border-bottom:1px solid var(--lin);padding-bottom:14px}
+.top img{height:22px;mix-blend-mode:multiply}
+.top span{color:var(--cob)}
+.bot{position:absolute;left:48px;right:48px;bottom:22px;display:flex;justify-content:space-between;font-size:11px;color:var(--gra-3);border-top:1px solid var(--lin);padding-top:10px}
+.nota{position:absolute;left:48px;bottom:52px;font-size:12px;color:var(--gra-3)}
+.body{position:absolute;left:48px;right:48px;top:84px;bottom:76px}
+
+h1.big{font-size:58px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+h2.t{font-size:40px;line-height:1.18;font-weight:800;letter-spacing:-.015em}
+.lead{font-size:20px;color:var(--cob);font-weight:500}
+p.tx{font-size:16px;line-height:1.55;color:var(--gra-2)}
+.mut{color:var(--gra-3)}
+.blue{color:var(--cob)}
+.box{background:var(--cla);border:1px solid var(--lin);border-radius:10px;padding:20px 24px}
+
+/* escenario de maquetas */
+.stage{position:absolute;inset:0;background:var(--crema)}
+.stitle{position:absolute;left:40px;top:22px;display:flex;align-items:center;gap:18px;font-size:30px;font-weight:800;letter-spacing:-.01em}
+.stitle img{height:46px;mix-blend-mode:multiply}
+.stitle .sep{width:2px;height:38px;background:var(--gra)}
+.stitle small{display:block;font-size:13px;font-weight:500;color:var(--gra-2);letter-spacing:0}
+.caption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:14px;font-weight:600}
+.caption:after{content:"";display:block;width:520px;height:2px;background:var(--cob);margin:8px auto 0}
+
+/* logo en UI */
+.lg{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lg img{height:30px;mix-blend-mode:multiply}
+.lg em{font-style:normal;font-size:8px;color:var(--gra-2)}
+.lg.c{align-items:center}
+.lg.xl img{height:52px}
+.ic{display:inline-block;width:26px;height:26px;background:url(img/qshow-icono.jpg) center/contain no-repeat;mix-blend-mode:multiply}
+
+/* teléfono */
+.ph{width:250px;height:520px;border:10px solid #121317;border-radius:38px;background:#fff;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);flex:none}
+.ph:before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:80px;height:20px;background:#121317;border-radius:12px;z-index:3}
+.ph .sb{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:10px;font-weight:700}
+.ph .in{padding:4px 14px 14px;font-size:11px;line-height:1.35}
+.ph .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ph h4{font-size:15px;font-weight:800;margin:6px 0 4px}
+.ph .tab{position:absolute;left:0;right:0;bottom:0;height:48px;border-top:1px solid var(--lin);display:flex;justify-content:space-around;align-items:center;font-size:8.5px;color:var(--gra-3);background:#fff}
+.ph .tab b{display:block;text-align:center;font-size:13px;font-weight:400}
+.ph .tab .on{color:var(--cob)}
+.hamb{width:16px;height:2px;background:var(--gra);box-shadow:0 5px 0 var(--gra),0 -5px 0 var(--gra)}
+
+/* laptop / navegador */
+.lap{position:absolute}
+.lap .scr{border:12px solid #17181c;border-radius:14px 14px 4px 4px;background:#fff;overflow:hidden;height:100%}
+.lap .base{height:16px;background:linear-gradient(#cfd2d8,#9aa0a8);border-radius:0 0 14px 14px;margin:0 -40px}
+.win{background:#fff;border:1px solid var(--lin);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden;position:absolute}
+
+/* componentes UI */
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--cob);color:#fff;border-radius:7px;padding:8px 14px;font-size:11px;font-weight:700;white-space:nowrap}
+.btn.w{display:flex;width:100%}
+.btn.o{background:#fff;color:var(--gra);border:1.5px solid var(--gra)}
+.btn.g{background:#EDEEF1;color:var(--gra-3)}
+.btn.lg2{font-size:15px;padding:12px 22px;border-radius:10px}
+.lnk{color:var(--cob);text-decoration:underline;font-size:10px}
+.fld{border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px;font-size:9.5px;color:var(--gra-3);margin:3px 0 7px;background:#fff}
+.lbl{font-size:9.5px;font-weight:600;color:var(--gra-2)}
+.pill{display:inline-block;font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#EDEEF1;color:var(--gra-2)}
+.pill.b{background:var(--cob-l);color:var(--cob)}
+.pill.a{background:var(--amb-l);color:var(--amb)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #EEF0F3}
+.row:last-child{border-bottom:0}
+.ck{display:flex;gap:6px;align-items:flex-start;font-size:9.5px;margin:5px 0}
+.ck i{width:11px;height:11px;border:1.5px solid var(--gra-3);border-radius:2px;flex:none;margin-top:1px}
+.ck i.on{background:var(--cob);border-color:var(--cob)}
+.up{border:1.5px dashed #C9CED6;border-radius:8px;padding:12px 6px;text-align:center;font-size:9.5px;color:var(--gra-2);margin:6px 0}
+.up b{display:block;font-size:16px;color:var(--gra-2)}
+.side{width:150px;border-right:1px solid var(--lin);padding:16px 12px;font-size:11px;flex:none}
+.side .it{padding:7px 8px;border-radius:6px;color:var(--gra-2);margin:2px 0}
+.side .it.on{background:var(--cob-l);color:var(--cob);font-weight:700}
+.kpi{font-size:24px;font-weight:800}
+.bar{height:12px;background:var(--cob);border-radius:2px}
+table.tb{width:100%;border-collapse:collapse;font-size:10px}
+table.tb th{text-align:left;font-weight:600;color:var(--gra-2);border-bottom:1px solid var(--lin);padding:5px 4px}
+table.tb td{padding:5px 4px;border-bottom:1px solid #EEF0F3}
+.arrow{font-size:26px;color:var(--cob);font-weight:700}
+.step{display:flex;align-items:center;gap:6px}
+.step .n{width:20px;height:20px;border-radius:50%;background:var(--cob);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cob);margin-right:4px}
+.dot.a{background:var(--amb)}
+
+/* tarjetas de texto */
+.card3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card3 .box h3,.card2 .box h3{font-size:17px;color:var(--cob);margin-bottom:14px}
+.card2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 46px;position:relative}
+.flow .box{min-height:150px;position:relative}
+.flow .box .num{color:var(--cob);font-weight:800;font-size:15px}
+.flow .box h3{font-size:17px;margin:10px 0 6px}
+.flow .box .who{font-size:11px;color:var(--cob);margin-bottom:8px}
+.flow .box .d{font-size:12px;color:var(--gra-2);line-height:1.45}
+.flow .box:not(:nth-child(3n)):after{content:"→";position:absolute;right:-34px;top:60px;color:var(--cob);font-size:22px}
+
+/* barra de navegación del documento */
+#nav{position:fixed;right:18px;bottom:18px;background:var(--gra);color:#fff;border-radius:30px;padding:8px 14px;font-size:12px;display:flex;gap:10px;align-items:center;z-index:10}
+#nav button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;padding:2px 6px}
+@media print{#nav{display:none}#deck{padding:0;gap:0}.wrap{box-shadow:none;page-break-after:always}}
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<div id="nav"><button onclick="go(-1)">◀</button><span id="pos">1 / 20</span><button onclick="go(1)">▶</button></div>
+
+<script>
+const L = 'img/qshow-logo.jpg';
+const TAG = 'Administración de derechos y regalías';
+const logo = (cls='') => `<div class="lg ${cls}"><img src="${L}" alt="¿QShow?"><em>${TAG}</em></div>`;
+const sb = `<div class="sb"><span>9:41</span><span>▮▮▮ ◔ ▬</span></div>`;
+const phHead = (right='<div class="hamb"></div>') => `<div class="hd"><span class="ic"></span><img src="${L}" style="height:18px;mix-blend-mode:multiply"><span style="display:flex;gap:8px;align-items:center">${right}</span></div>`;
+const tabbar = (on=0) => `<div class="tab">${['⌂|Inicio','▥|Regalías','♫|Repertorio','◯|Cuenta'].map((t,i)=>{const [a,b]=t.split('|');return `<span class="${i===on?'on':''}"><b>${a}</b>${b}</span>`}).join('')}</div>`;
+const phone = (inner, opts={}) => `<div class="ph" style="${opts.st||''}">${sb}<div class="in">${inner}</div>${opts.tab!==undefined?tabbar(opts.tab):''}</div>`;
+const frame = (n, crumb, html) => `<div class="top"><img src="${L}" alt="¿QShow?"><span>${crumb}</span></div><div class="body">${html}</div><div class="bot"><span>Propuesta conceptual / Datos ilustrativos</span><span>${String(n).padStart(2,'0')}</span></div>`;
+const stageFrame = (n, crumb, html, nota) => `<div class="top"><img src="${L}" alt="¿QShow?"><span>${crumb}</span></div><div class="body" style="top:70px;bottom:70px"><div class="stage" style="border-radius:6px">${html}</div></div>${nota?`<div class="nota" style="bottom:48px">${nota}</div>`:''}<div class="bot"><span>Propuesta conceptual / Datos ilustrativos</span><span>${String(n).padStart(2,'0')}</span></div>`;
+const st = (t, sub='') => `<div class="stitle"><img src="${L}" alt="¿QShow?"><span class="sep"></span><span>QShow / ${t}${sub?`<small>${sub}</small>`:''}</span></div>`;
+const sidebar = (on, items=['Inicio','Dashboard','Regalías','Mi repertorio','Contratos','Mi cuenta']) => `<div class="side">${logo()}<div style="height:14px"></div>${items.map(i=>`<div class="it ${i===on?'on':''}">${i}</div>`).join('')}</div>`;
+
+const S = [];
+
+/* 01 Portada */
+S.push(`<div class="top"><img src="${L}"><span>La experiencia completa, antes de construirla</span></div>
+<div class="body" style="display:flex;gap:60px;padding-top:40px">
+  <div style="width:240px;height:240px;border-radius:20px;background:var(--cla);border:1px solid var(--lin);display:flex;align-items:center;justify-content:center;flex:none"><img src="img/qshow-icono.jpg" style="width:170px;mix-blend-mode:multiply"></div>
+  <div style="max-width:820px">
+    <h1 class="big">Tu repertorio.<br>Tus contratos.<br>Tus regalías.</h1>
+    <p class="lead" style="margin:34px 0 18px">Una experiencia clara para computadora y teléfono.</p>
+    <p class="tx">Web pública, registro, privacidad, catálogo, contratación, dashboard y liquidaciones. Una misma cuenta del talento, con operación interna separada.</p>
+    <div class="box" style="margin-top:34px"><p class="tx" style="font-size:14px">Visualización de producto. No es una plataforma operativa: no existen cuentas reales, conexión activa con The MLC, firmas o pagos ejecutados.</p></div>
+    <p class="mut" style="font-size:13px;margin-top:22px">Marca ¿QShow? sobre la Opción C: azul cobalto, logo oscuro y fondos claros. LEGAL AI HACKATHON BY LAWGIC.</p>
+  </div>
+</div>
+<div class="bot"><span>Propuesta conceptual / Datos ilustrativos</span><span>01</span></div>`);
+
+/* 02 Identidad */
+S.push(frame(2,'Identidad ¿QShow? / Opción C',`
+<h2 class="t" style="margin-top:20px">Una identidad.<br>En todas las pantallas.</h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px">
+  <div><div style="height:150px;border-radius:8px;background:#fff;border:1px solid var(--lin);display:flex;align-items:center;justify-content:center"><img src="${L}" style="width:85%;mix-blend-mode:multiply"></div><p style="font-weight:700;margin-top:14px">Logotipo / ¿QShow?</p><p class="tx" style="font-size:13px">Negro sobre fondos claros. Ícono Q con nota para app y favicon.</p></div>
+  <div><div style="height:150px;border-radius:8px;background:var(--cob)"></div><p style="font-weight:700;margin-top:14px">Cobalto / #2855C7</p><p class="tx" style="font-size:13px">Acciones, enlaces, gráficas y navegación activa.</p></div>
+  <div><div style="height:150px;border-radius:8px;background:var(--gra)"></div><p style="font-weight:700;margin-top:14px">Grafito / #23262B</p><p class="tx" style="font-size:13px">Logo, títulos, cifras y lectura principal.</p></div>
+  <div><div style="height:150px;border-radius:8px;background:var(--cla);border:1px solid var(--lin)"></div><p style="font-weight:700;margin-top:14px" class="blue">Claro / #F5F6FA</p><p class="tx" style="font-size:13px">Superficies de apoyo y campos neutros.</p></div>
+</div>
+<p class="tx" style="margin-top:44px">Logotipo oscuro sobre encabezados claros. Las fotografías conservan sus tonos naturales. Los estados pendientes llevan texto explícito; el azul identifica acciones y selección.</p>
+<p class="mut" style="font-size:12px;margin-top:22px">Se conserva la dirección aprobada (Opción C) y sólo cambia la marca. Las maquetas son conceptuales; no acreditan funciones implementadas.</p>`));
+
+/* 03 Web pública */
+S.push(stageFrame(3,'01 / Web pública',`
+<div style="position:absolute;left:30px;top:20px;display:flex;align-items:center;gap:14px;font-size:26px;font-weight:800"><span style="width:40px;height:3px;background:var(--cob)"></span>QShow / Web pública</div>
+<div class="win" style="left:30px;top:70px;width:960px;height:600px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 34px">${logo('xl')}<div style="display:flex;gap:34px;font-size:14px;font-weight:500"><span>Servicios</span><span>Cómo funciona</span><span>Contacto</span><span style="color:var(--cob);border-left:1px solid var(--lin);padding-left:28px">Acceso de talentos</span></div></div>
+  <div style="display:flex;height:350px">
+    <div style="padding:30px 0 0 50px;width:500px">
+      <div style="font-size:44px;font-weight:800;line-height:1.08;letter-spacing:-.02em">Tu música.<br>Tus derechos.<br>Una gestión clara.</div>
+      <div style="width:56px;height:3px;background:var(--cob);margin:18px 0"></div>
+      <p style="font-size:17px;color:var(--gra-2)">Administración de derechos de autor<br>y seguimiento de tus regalías.</p>
+      <div style="display:flex;gap:14px;margin-top:22px"><span class="btn lg2">Solicitar asesoría</span><span class="btn o lg2">Cómo trabajamos</span></div>
+    </div>
+    <div style="flex:1;background:url(img/musico.jpg) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:16px 30px;border-top:1px solid var(--lin);font-size:12px;gap:18px">
+    <div><b style="font-size:14px">▤ Revisión de repertorio</b><p class="mut">Analizamos tus obras para su correcta identificación y administración.</p></div>
+    <div><b style="font-size:14px">✍ Autorización de administración</b><p class="mut">Formalizamos la gestión de tus derechos de autor de manera clara y segura.</p></div>
+    <div><b style="font-size:14px;color:var(--cob)">▥</b> <b style="font-size:14px">Reportes y liquidaciones</b><p class="mut">Damos seguimiento al uso de tu repertorio y te entregamos reportes periódicos.</p></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:30px;padding:12px 30px;background:var(--cla);font-size:12px"><b style="font-size:18px">Cómo funciona</b>
+    <div class="step"><span class="n">1</span><div><b>Conoce</b><br><span class="mut">Revisamos tu repertorio.</span></div></div><span class="arrow" style="font-size:16px">→</span>
+    <div class="step"><span class="n">2</span><div><b>Autoriza</b><br><span class="mut">Nos confías la administración.</span></div></div><span class="arrow" style="font-size:16px">→</span>
+    <div class="step"><span class="n">3</span><div><b>Consulta</b><br><span class="mut">Reportes claros de tu música.</span></div></div></div>
+</div>
+<div class="win" style="left:1020px;top:70px;width:300px;height:600px">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px">${logo()}<div class="hamb"></div></div>
+  <div style="padding:0 18px"><div style="font-size:24px;font-weight:800;line-height:1.1">Tu música.<br>Tus derechos.<br>Una gestión clara.</div>
+  <div style="width:40px;height:3px;background:var(--cob);margin:10px 0"></div><p style="font-size:12px;color:var(--gra-2)">Administración de derechos de autor y seguimiento de tus regalías.</p><span class="btn w" style="margin:12px 0;font-size:13px;padding:10px">Solicitar asesoría</span></div>
+  <div style="height:150px;background:url(img/musico.jpg) center 30%/cover"></div>
+  <div style="padding:10px 18px;font-size:11px"><div class="row"><span><b>Revisión de repertorio</b><br><span class="mut">Identificación y administración.</span></span></div><div class="row"><span><b>Autorización de administración</b><br><span class="mut">Clara y segura.</span></span></div><div class="row"><span><b>Reportes y liquidaciones</b><br><span class="mut">Seguimiento periódico.</span></span></div></div>
+</div>
+<div style="position:absolute;right:40px;bottom:10px;font-size:12px">Propuesta visual conceptual</div>`,'Conocer el servicio y solicitar asesoría; el acceso privado es una ruta distinta.'));
+
+/* 04 Demo */
+S.push(frame(4,'02 / Acceso de demostración y cuentas reales',`
+<div style="display:flex;gap:70px;margin-top:20px">
+ <div style="width:640px">
+  <h2 class="t">Probar la experiencia.<br>Sin usar datos de clientes.</h2>
+  <p class="tx" style="margin-top:30px">La demostración permite evaluar navegación y lenguaje antes de implementar autenticación. Las credenciales siguientes sólo describen una propuesta de acceso; no crean una cuenta.</p>
+  <p class="tx" style="margin-top:40px"><b style="color:var(--gra)">Cuenta real, posteriormente:</b> correo verificado, contraseña individual, recuperación de acceso y separación de permisos entre talento, operador y revisor.</p>
+  <p class="tx blue" style="margin-top:30px;font-weight:600">El modo demo no recibe identificaciones, contratos ni datos bancarios reales.</p>
+ </div>
+ <div class="box" style="width:560px;padding:34px">
+  <img src="${L}" style="height:44px;mix-blend-mode:multiply"><p class="blue" style="font-size:13px;margin:10px 0 24px">Demostración</p>
+  <p class="lbl" style="font-size:12px">Usuario de muestra</p><div class="fld" style="font-size:14px;padding:11px;color:var(--gra)">demo</div>
+  <p class="lbl" style="font-size:12px;margin-top:10px">Contraseña de muestra</p><div class="fld" style="font-size:14px;padding:11px;color:var(--gra)">demo2000</div>
+  <span class="btn w lg2" style="margin-top:24px">Entrar a la demostración</span>
+  <p class="mut" style="font-size:11px;margin-top:14px">Prototipo visual. Este botón no inicia una sesión.</p>
+ </div>
+</div>`));
+
+/* 05 Registro */
+S.push(stageFrame(5,'03 / Registro, privacidad y derechos ARCO',`${st('Registro y privacidad')}
+<div style="position:absolute;left:0;right:0;top:95px;display:flex;justify-content:center;align-items:center;gap:26px">
+ ${phone(`<span class="mut">‹ 1. Crear cuenta</span><div style="margin:16px 0;display:flex;justify-content:center">${logo('c xl')}</div><h4>Crear mi cuenta</h4><p class="lbl">Nombre</p><div class="fld">Nombre</div><p class="lbl">Correo electrónico</p><div class="fld">correo@ejemplo.com</div><p class="lbl">Contraseña</p><div class="fld">••••••••</div><span class="btn w" style="margin-top:8px">Continuar</span><p style="text-align:center;margin-top:8px"><span class="lnk">Entrar a la demostración</span></p>`)}
+ <span class="arrow">→</span>
+ ${phone(`<span class="mut">‹ 2. Privacidad</span><h4 style="margin-top:12px">Tu privacidad, con claridad</h4><p class="mut">Consulta cómo usamos tus datos y cómo ejercer tus derechos.</p><p style="margin:8px 0"><span class="lnk">Leer aviso de privacidad ↗</span><br><span class="lnk">Leer términos del servicio ↗</span></p><div class="ck"><i class="on"></i>He leído y acepto el aviso de privacidad</div><div class="ck"><i class="on"></i>Acepto los términos del servicio</div><div class="ck"><i></i>Quiero recibir novedades (opcional)</div><div class="box" style="padding:8px;margin-top:8px;font-size:9.5px">ⓘ Los datos de pago se solicitan después, con su información y permisos correspondientes.</div><span class="btn g w" style="margin-top:10px">Crear cuenta</span>`)}
+ <span class="arrow">→</span>
+ ${phone(`<span class="mut">‹ 3. Mis datos y privacidad</span><h4 style="margin-top:12px">Mis datos y privacidad</h4>${['Acceder a mis datos','Corregir mis datos','Solicitar cancelación','Oponerme a un uso'].map(x=>`<div class="row"><span>${x}</span><span>›</span></div>`).join('')}<span class="btn w" style="margin:12px 0">Enviar solicitud ARCO</span><p><span class="lnk">Preferencias de comunicaciones</span></p><p><span class="lnk">Consultar aviso de privacidad</span></p><div class="box" style="padding:8px;margin-top:8px;font-size:9.5px">ⓘ Cada solicitud se revisa según el caso y los plazos aplicables.</div>`)}
+</div>
+<div class="caption">Propuesta visual / Textos sujetos a revisión jurídica / El registro no autoriza administrar obras</div>`,'El aviso, los consentimientos específicos y el contrato de administración son piezas distintas.'));
+
+/* 06 Expediente */
+const exp = (n,t,inner) => `<div style="text-align:center"><p class="blue" style="font-weight:700;margin-bottom:8px">${n} ${t}</p>${phone(`${phHead()}${inner}`,{st:'width:230px;height:470px'})}</div>`;
+S.push(stageFrame(6,'04 / Expediente del talento',`${st('Un alta que se entiende','Incorpora tu talento, verifica tu identidad, autoriza la administración de tus obras y define tu cuenta de pago.')}
+<div style="position:absolute;left:0;right:0;top:100px;display:flex;justify-content:center;gap:22px">
+ ${exp('01','Perfil',`<h4>Mi perfil</h4><p class="mut">Cuéntanos quién eres y cómo quieres que te identifiquemos.</p><p class="lbl" style="margin-top:8px">Nombre legal</p><div class="fld">Ingresa tu nombre legal</div><p class="lbl">Nombre artístico</p><div class="fld">Ingresa tu nombre artístico</div><p class="lbl">País</p><div class="fld">Selecciona un país ▾</div><span class="btn w" style="margin-top:30px">Continuar</span>`)}
+ ${exp('02','Identidad',`<h4>Verifica tu identidad</h4><p class="mut">Carga una identificación oficial vigente.</p><span class="pill a" style="margin:6px 0">Sin documentos enviados</span><div class="up"><b>⇪</b>Frente de identificación<br><span class="mut">Cargar archivo</span></div><div class="up"><b>⇪</b>Reverso de identificación<br><span class="mut">Cargar archivo</span></div><span class="btn w">Cargar documento</span>`)}
+ ${exp('03','Autorización',`<h4>Autorización de administración</h4><p class="mut">Revisa el alcance antes de autorizar.</p><span class="pill a" style="margin:6px 0">Revisión pendiente</span><div class="box" style="padding:8px;margin:6px 0"><div class="row"><span>Obras</span><span class="mut">Por seleccionar</span></div><div class="row"><span>Territorio</span><span class="mut">Por definir</span></div><div class="row"><span>Vigencia</span><span class="mut">Por definir</span></div></div><span class="btn w">Revisar documento</span><span class="btn g w" style="margin-top:8px">Firma pendiente de revisión</span>`)}
+ ${exp('04','Datos de pago',`<h4>Mi cuenta de pago</h4><p class="mut">Registra la cuenta donde deseas recibir tus regalías.</p><span class="pill a" style="margin:6px 0">Por validar</span><p class="lbl">Titular</p><div class="fld">Nombre del titular</div><p class="lbl">País</p><div class="fld">Selecciona un país ▾</div><p class="lbl">Banco</p><div class="fld">Nombre del banco</div><p class="lbl">Cuenta o CLABE</p><div class="fld">Cuenta o CLABE</div><span class="btn w">Guardar para revisión</span>`)}
+</div>
+<div class="caption">Propuesta conceptual / Datos ficticios / Firma y validaciones por implementar</div>`,'Perfil, identidad y cuenta de pago tienen estados propios; subir un archivo no equivale a validarlo.'));
+
+/* 07 Captura de obras */
+S.push(stageFrame(7,'05 / Composiciones, autores y grabaciones',`${st('Captura de obras')}
+<div class="lap" style="left:60px;top:95px;width:900px;height:520px"><div class="scr" style="display:flex">${sidebar('Mi repertorio',['Inicio','Dashboard','Mi repertorio','Contratos','Mi cuenta'])}
+ <div style="flex:1;padding:18px 22px;font-size:11px">
+  <div style="display:flex;justify-content:space-between"><b style="font-size:17px">‹ Agregar composición</b><span class="mut">Capturado por: <b>Talento de muestra</b> · Estado <span class="pill">Borrador</span></span></div>
+  <p class="lbl" style="margin-top:12px">Título de la obra</p><div class="fld" style="color:var(--gra)">Flor de mi corazón</div>
+  <p class="lbl">Autoría declarada</p><div style="display:flex;gap:10px;margin:4px 0 10px"><span class="pill b" style="padding:5px 30px">● Individual</span><span class="pill" style="padding:5px 30px">○ En colaboración</span></div>
+  <table class="tb"><tr><th>Autor</th><th>Participación declarada</th><th>Estado</th></tr><tr><td>Talento de muestra</td><td>100%</td><td><span class="pill">Por revisar</span></td></tr></table>
+  <div class="ck" style="margin-top:8px"><i class="on"></i>Declaro 100% no acredita titularidad ni representación</div>
+  <b style="display:block;font-size:13px;margin:12px 0 6px">Grabaciones asociadas</b>
+  <table class="tb"><tr><th>Versión de muestra</th><th>ISRC / No disponible</th><th style="text-align:right"><span class="pill b">Agregar grabación</span></th></tr></table>
+  <p class="lbl" style="margin-top:10px">ISWC de la obra</p><div class="fld" style="width:200px">No disponible</div>
+  <div style="display:flex;justify-content:flex-end;gap:10px"><span class="btn o">Guardar borrador</span><span class="btn">Enviar a revisión</span></div>
+ </div></div><div class="base"></div></div>
+<div style="position:absolute;left:1010px;top:95px">${phone(`${phHead()}<p class="mut">‹</p><h4>Flor de mi corazón</h4><div class="row"><span>Autoría<br><b>Individual</b></span></div><div class="row"><span>Participación declarada<br><b>100%</b></span></div><div class="row"><span>Grabaciones<br><b>1 por completar</b></span></div><div class="row"><span>ISWC<br><b>No disponible</b></span></div><span class="btn w" style="margin-top:14px">Guardar borrador</span>`)}</div>
+<div class="caption">Datos ficticios / El talento o QShow pueden capturar; toda modificación conserva autor y revisión.</div>`,'El talento o QShow pueden capturar; el sistema debe conservar autor, cambios y revisión.'));
+
+/* 08 Contratación */
+S.push(stageFrame(8,'06 / Contratación y firma',`${st('Contratación y firma')}<span class="pill b" style="position:absolute;right:40px;top:36px;font-size:12px;padding:4px 14px">Datos de muestra</span>
+<div class="lap" style="left:60px;top:95px;width:900px;height:520px"><div class="scr" style="padding:14px 22px;font-size:11px">
+  <div style="display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--lin);padding-bottom:8px">${logo()}<span>Inicio</span><span>Obras</span><b class="blue">Contratos</b><span>Reportes</span></div>
+  <b style="display:block;font-size:18px;margin:12px 0">Revisar autorización</b>
+  <div style="display:flex;gap:20px">
+   <div style="width:220px;height:250px;border:1px solid var(--lin);border-radius:6px;padding:16px;background:var(--cla)">${logo()}<p style="font-weight:800;font-size:15px;margin-top:20px">Acuerdo de administración de obras</p><div style="margin-top:20px">${'<div style="height:5px;background:#DDE1E7;margin:7px 0;border-radius:3px"></div>'.repeat(8)}</div><span class="pill b" style="margin-top:10px">Documento ilustrativo</span></div>
+   <div style="flex:1"><b>Resumen en lenguaje claro</b>
+    ${[['♫','Obras seleccionadas / 3'],['⚖','Derechos / Facultades expresamente pactadas'],['◎','Territorio / Según contrato'],['◷','Vigencia / Según contrato'],['$','Honorarios / Según cotización aceptada']].map(([a,b])=>`<div class="row"><span><span class="blue">${a}</span>&nbsp; ${b}</span></div>`).join('')}
+    <div class="ck"><i></i>Consulta el documento completo antes de firmar.</div>
+    <div style="display:flex;gap:10px;margin-top:6px"><span class="btn">Ver documento completo</span><span class="btn o">Solicitar aclaración</span></div>
+    <div class="ck" style="margin-top:8px"><i></i>He revisado el documento <span class="btn g" style="margin-left:auto">Firmar documento</span></div>
+   </div></div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:10px;text-align:center"><b>Seguimiento</b>${['Identidad','Revisión','Firma','Validación'].map((x,i)=>`<div class="step" style="flex-direction:column"><span class="n" style="${i?'background:#fff;color:var(--cob);border:1.5px solid var(--cob)':''}">${i+1}</span>${x}</div>`).join('<span class="mut">——</span>')}</div>
+ </div><div class="base"></div></div>
+<div style="position:absolute;left:1010px;top:95px">${phone(`${phHead()}<h4>Mis contratos <span class="pill b">Datos de muestra</span></h4><p class="mut">Aquí podrás revisar, firmar y consultar tus contratos con QShow.</p><div class="box" style="padding:10px;margin:10px 0"><b>Acuerdo de administración</b><br><span class="pill a" style="margin-top:6px">Pendiente de firma</span></div><span class="btn w">Revisar y firmar</span><p style="text-align:center;margin-top:8px"><span class="lnk">↓ Descargar versión de muestra</span></p>`)}</div>
+<div class="caption">Propuesta conceptual / Facultades y formalidades sujetas a revisión jurídica</div>`,'Documento completo, alcance concreto y expediente de firma. Las formalidades se revisan antes de implementar.'));
+
+/* 09 Cuenta del talento */
+S.push(stageFrame(9,'07 / Cuenta del talento',`<div style="position:absolute;left:40px;top:22px;font-size:30px;font-weight:800">QShow / Cuenta del talento</div>
+<div class="win" style="left:40px;top:80px;width:920px;height:560px;display:flex">${sidebar('Inicio',['Inicio','Regalías','Mi repertorio','Contratos','Documentos','Mi cuenta','Ayuda'])}
+ <div style="flex:1;padding:22px;font-size:11px">
+  <div style="display:flex;justify-content:space-between"><b style="font-size:26px">Hola, talento.</b><span class="pill">◷ Datos de muestra</span></div><p class="mut">Tu repertorio y tus liquidaciones, en un mismo lugar.</p>
+  <div class="box" style="margin:14px 0;border-left:3px solid var(--cob)"><b>Liquidación de muestra</b><div style="display:flex;align-items:center;gap:14px;margin-top:6px"><span class="kpi">$8,500 MXN</span><span class="pill a">Pendiente de autorización</span><span class="btn" style="margin-left:auto">Ver desglose</span></div><p class="mut">Pago sujeto a cobro confirmado y revisión.</p></div>
+  <b style="font-size:13px">Últimas liquidaciones</b>
+  <table class="tb" style="margin:6px 0 14px"><tr><th>Periodo</th><th>Importe</th><th>Estatus</th><th>Acción</th></tr><tr><td>Periodo de muestra</td><td>$8,500 MXN</td><td><span class="pill">Pendiente</span></td><td><span class="lnk">Ver detalle</span></td></tr></table>
+  <b style="font-size:13px">Tu expediente</b>
+  <div style="display:flex;gap:20px;align-items:center;margin-top:6px"><div style="flex:1">${[['Identidad','Por revisar'],['Autorización','Por firmar'],['Cuenta de pago','Por validar']].map(([a,b])=>`<div class="row"><span>${a}</span><span><span class="dot a"></span>${b}</span></div>`).join('')}</div><span class="btn">Completar expediente</span></div>
+ </div></div>
+<div style="position:absolute;left:1010px;top:80px">${phone(`${phHead()}<h4>Hola, talento.</h4><p class="mut">Tu repertorio y tus liquidaciones.</p><span class="pill" style="margin:6px 0">Datos de muestra</span><div class="box" style="padding:10px;margin:6px 0"><b>Liquidación de muestra</b><div class="kpi" style="font-size:20px">$8,500 MXN</div><span class="pill a">Pendiente de autorización</span><span class="btn w" style="margin-top:8px">Ver desglose</span></div><b>Tu expediente</b><div class="row"><span>Identidad</span><span class="mut">Por revisar</span></div><div class="row"><span>Autorización</span><span class="mut">Por firmar</span></div><div class="row"><span>Cuenta de pago</span><span class="mut">Por validar</span></div><span class="btn w" style="margin-top:6px">Completa tu expediente</span>`,{tab:0})}</div>
+<div style="position:absolute;left:40px;bottom:14px;font-size:12px">Diseño conceptual / Importes ilustrativos</div>`,'El importe mostrado es un borrador ilustrativo en MXN; no es saldo disponible ni un pago autorizado.'));
+
+/* 10 Dashboard */
+const obras=[['Luz de regreso',800000,5000],['Otra orilla',400000,3000],['El mismo cielo',300000,2000]];
+S.push(stageFrame(10,'08 / Dashboard por composición',`${st('Qué produce cada obra')}
+<div class="lap" style="left:60px;top:95px;width:900px;height:520px"><div class="scr" style="display:flex">${sidebar('Regalías',['Inicio','Dashboard','Regalías','Mi repertorio','Contratos','Mi cuenta'])}
+ <div style="flex:1;padding:18px 22px;font-size:11px"><b style="font-size:20px">Tu música, en cifras</b>
+  <div style="display:flex;gap:12px;margin:10px 0">${['Periodo de uso / Muestra','Fuente / Reporte de muestra','Moneda / USD'].map(x=>`<div class="fld" style="flex:1">${x} ▾</div>`).join('')}</div>
+  <div style="display:flex;gap:14px"><div class="box" style="flex:1;padding:12px"><span class="mut">Regalías reportadas</span><div class="kpi">$10,000 USD</div></div><div class="box" style="flex:1;padding:12px"><span class="mut">Usos reportados</span><div class="kpi">1.5 M</div></div></div>
+  <b style="display:block;margin:14px 0 6px;font-size:13px">Regalías por obra</b>
+  ${obras.map(([n,u,v])=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:90px">${n}</span><div class="bar" style="width:${v/5000*420}px"></div><span>$${v.toLocaleString('en-US')}</span></div>`).join('')}
+  <table class="tb" style="margin-top:10px"><tr><th>Obra</th><th>Usos reportados</th><th>Regalías reportadas</th></tr>${obras.map(([n,u,v])=>`<tr><td>${n}</td><td>${u.toLocaleString('en-US')}</td><td>$${v.toLocaleString('en-US')}.00 USD</td></tr>`).join('')}</table>
+  <p class="mut" style="margin-top:8px">ⓘ El periodo de uso puede diferir de la fecha de pago.</p>
+ </div></div><div class="base"></div></div>
+<div style="position:absolute;left:1010px;top:95px">${phone(`${phHead()}<h4>Dashboard</h4><div class="box" style="padding:10px"><span class="mut">Regalías reportadas</span><div class="kpi" style="font-size:20px">$10,000 USD</div></div><div class="box" style="padding:10px;margin:8px 0"><span class="mut">Obra principal</span><br><b>♫ Luz de regreso</b></div>${obras.map(([n,u,v],i)=>`<div class="row"><span>${i+1}&nbsp; ${n}</span><span>$${v.toLocaleString('en-US')} USD</span></div>`).join('')}<span class="btn w" style="margin-top:10px">Ver detalle →</span>`)}</div>
+<div class="caption">Concepto / Datos ficticios / Información sujeta al reporte disponible</div>`,'Usos e importes del reporte, por obra, plataforma y periodo. Ejemplo en USD, sin conexión real.'));
+
+/* 11 Del reporte al pago */
+const liq=[['Importe reportado','$10,000 MXN'],['Honorarios de ejemplo (15%)','−$1,500 MXN'],['Ajustes','$0 MXN']];
+S.push(stageFrame(11,'09 / Del reporte al pago',`<div style="position:absolute;left:40px;top:22px;font-size:30px;font-weight:800">QShow <span class="blue">/</span> De la regalía al pago</div><div style="position:absolute;right:40px;top:32px;font-size:13px">Propuesta de producto — Administración de regalías y derechos</div>
+<div class="win" style="left:40px;top:80px;width:880px;height:540px"><div style="padding:10px 16px;border-bottom:1px solid var(--lin);font-size:12px"><b>▭ Portal interno (Staff QShow)</b> <span class="mut">· Operación, conciliación y liquidación de regalías</span></div>
+ <div style="display:flex;height:100%">${sidebar('Liquidaciones',['Expedientes','Repertorio','Conciliación','Liquidaciones','Pagos'])}
+ <div style="flex:1;padding:16px 22px;font-size:11px"><span class="mut">Liquidaciones › Revisar liquidación</span><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Revisar liquidación</b><span class="pill">Borrador / Datos de muestra</span></div>
+  <div class="box" style="margin:10px 0;padding:14px"><b>Liquidación de regalías</b> <span class="mut">· Periodo de reporte: Datos de muestra</span>${liq.map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('')}<div class="row" style="background:#EDEEF1;padding:6px;font-weight:800;font-size:13px"><span>Neto propuesto</span><span>$8,500 MXN</span></div></div>
+  <div style="display:flex;gap:14px">${[['Cobro','Por confirmar'],['Mandato','Por validar'],['Cuenta de pago','Por validar']].map(([a,b])=>`<div class="box" style="flex:1;padding:8px"><b>${a}</b><br><span class="pill a">${b}</span></div>`).join('')}</div>
+  <div style="display:flex;gap:12px;align-items:center;margin:14px 0"><span class="btn">Enviar a revisión</span><span class="btn g">Programar pago</span><span class="mut">ⓘ No hay pago autorizado</span></div>
+  <div style="display:flex;justify-content:space-between;text-align:center;font-size:10px">${['Recibir reporte','Conciliar','Autorizar','Pagar y adjuntar comprobante'].map((x,i)=>`<div class="step" style="flex-direction:column"><span class="n" style="${i?'background:#fff;color:var(--cob);border:1.5px solid var(--cob)':''}">${i+1}</span>${x}</div>`).join('<span class="mut">———</span>')}</div>
+ </div></div></div>
+<div style="position:absolute;left:960px;top:84px;font-size:12px;font-weight:700">▯ App del artista <span class="mut" style="font-weight:400">· Consulta de liquidaciones</span></div>
+<div style="position:absolute;left:1010px;top:110px">${phone(`<p><b>‹ Detalle de liquidación</b></p><span class="pill" style="margin:8px 0">Borrador</span><h4>Liquidación de regalías</h4><p class="mut">Periodo de reporte: Datos de muestra</p>${liq.map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('')}<div class="row" style="font-weight:800"><span>Neto propuesto</span><span>$8,500 MXN</span></div><p class="mut" style="margin:8px 0">ⓘ Porcentaje de ejemplo, sujeto al contrato.</p><span class="btn w">↓ Descargar reporte de muestra</span>`,{st:'height:500px'})}</div>
+<div style="position:absolute;left:40px;right:40px;bottom:12px;text-align:center;font-size:12px">Diseño conceptual / No se ha ejecutado ningún pago</div>`,'Ejemplo independiente en MXN. El 15% es ilustrativo, no la tarifa contractual aprobada.'));
+
+/* 12 Flujo */
+const fl=[['Registro y privacidad','Talento','Cuenta, aviso y preferencias. El registro no otorga un mandato.'],['Repertorio e identidad','Talento / operador','Obras, autores, participaciones y documentos por revisar.'],['Contrato y firma','Talento / QShow','Delimitar facultades y validar expediente antes de administrar.'],['Reportes y conciliación','QShow','Incorporar archivos autorizados, controlar duplicados y ajustes.'],['Dashboard y liquidación','Talento / QShow','Consultar lo reportado y revisar bruto, deducciones y neto.'],['Autorización y pago','Revisor / operación','Confirmar cobro y cuenta, autorizar, pagar y adjuntar comprobante.']];
+S.push(frame(12,'10 / Flujo y responsabilidad de cada módulo',`<h2 class="t" style="margin:10px 0 50px">Un expediente que avanza con evidencia.</h2>
+<div class="flow">${fl.map(([t,w,d],i)=>`<div class="box"><span class="num">${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><p class="who">${w}</p><p class="d">${d}</p></div>`).join('')}</div>
+<p class="blue" style="font-size:13px;margin-top:40px">Si falta evidencia, se solicita corrección y se mantiene el estado pendiente; no se simula una aprobación.</p>`));
+
+/* 13 Cifras */
+S.push(frame(13,'11 / Qué significa cada cifra',`<h2 class="t" style="margin:10px 0 50px">Datos de origen.<br>Lectura por obra y periodo.</h2>
+<div class="card3">${[['Fuente y periodo','Cada importe conserva el archivo de origen, periodo de uso, distribución, moneda y fecha de incorporación.'],['Usos reportados','Son los usos cubiertos por el reporte disponible. No equivalen a todas las reproducciones globales ni a oyentes únicos.'],['Reportado, cobrado y pagado','Un dato del reporte no acredita recepción bancaria. El comprobante y la conciliación sustentan el pago al talento.']].map(([a,b])=>`<div class="box" style="min-height:170px"><h3>${a}</h3><p class="tx" style="font-size:14px">${b}</p></div>`).join('')}</div>
+<p class="tx" style="margin-top:36px;color:var(--gra)"><b>Composición y grabación:</b> The MLC gestiona regalías mecánicas digitales de composiciones en Estados Unidos. ISRC identifica una grabación; ISWC identifica una obra. Una obra puede vincularse con varias grabaciones.</p>
+<p class="mut" style="font-size:13px;margin-top:24px">La primera integración propuesta es importar y revisar archivos autorizados del titular o administrador. No se presupone una API ni autorización ya disponible. USD y MXN se mantienen separados; cualquier conversión requiere tasa, fecha y fuente.</p>`));
+
+/* 14 Financiamiento */
+S.push(frame(14,'12 / Financiamiento como segunda etapa',`<h2 class="t" style="margin:10px 0 50px">Una cuenta del talento.<br>Dos productos separados.</h2>
+<div class="card2">${[['Administración de regalías','Repertorio, facultades, reportes, liquidaciones y comprobantes. Se conserva el origen de cada ingreso y cada deducción autorizada.'],['Financiamiento de registros','Cuota oficial, honorarios, monto financiado, abonos y saldo propio. Condiciones y contrato separados, pendientes de definir.']].map(([a,b])=>`<div class="box" style="min-height:170px"><h3>${a}</h3><p class="tx" style="font-size:15px">${b}</p></div>`).join('')}</div>
+<p class="tx" style="margin-top:36px;color:var(--gra)">Ejemplo propuesto por el usuario: $367 de derecho oficial + $1,000 de honorarios = $1,367 antes de definir impuestos y condiciones. La tarifa oficial 2026 de $367 fue localizada en la fuente de INDAUTOR; su aplicación se confirma por trámite.</p>
+<p class="mut" style="font-size:13px;margin-top:24px">No se crean deudas, intereses ni descuentos con esta presentación. Aplicar regalías a un saldo requeriría autorización específica, cobro confirmado, reglas de aplicación y revisión del modelo antes de ofrecerlo.</p>`));
+
+/* 15–18 Móvil */
+const mobile = (n, crumb, title, labels, a, b, nota) => S.push(stageFrame(n, crumb, `
+<div style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:30px;font-weight:800">${title}</div>
+<div style="position:absolute;left:0;right:0;top:66px;display:flex;justify-content:center;gap:60px">
+ ${[a,b].map((x,i)=>`<div style="text-align:center"><span class="pill" style="font-size:12px;padding:4px 18px;margin-bottom:10px;font-weight:700;color:var(--gra)">${labels[i]}</span><div style="height:8px"></div>${x}</div>`).join('')}</div>
+<div class="caption">Dirección visual C / Datos ficticios / Propuesta conceptual</div>`, nota));
+
+mobile(15,'13 / Móvil: dashboard y regalías',`<img src="${L}" style="height:46px;mix-blend-mode:multiply;vertical-align:middle">`,['Dashboard','Liquidación de muestra'],
+ phone(`${phHead('⌕ <div class="hamb"></div>')}<h4 style="text-align:center">Tu música, en cifras</h4><p style="text-align:center"><span class="pill">Datos de muestra</span></p><div style="text-align:center;margin:10px 0"><div class="kpi">$10,000 USD</div><span class="mut">Regalías reportadas</span></div><div class="row"><span>▶ Usos reportados / 1.5 M</span></div>${obras.map(([n,u,v],i)=>`<div class="row"><span>${i+1}&nbsp; ${n}</span><span>$${v.toLocaleString('en-US')}</span></div>`).join('')}<span class="btn w" style="margin-top:10px">Ver por obra</span>`,{tab:1}),
+ phone(`${phHead('⌕ <div class="hamb"></div>')}<h4 style="text-align:center">Liquidación de muestra</h4><p style="text-align:center"><span class="pill">Borrador</span></p>${liq.map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('')}<div class="row" style="font-weight:800;background:#EDEEF1;padding:5px"><span>Neto propuesto</span><span>$8,500 MXN</span></div><p class="mut" style="margin:8px 0">ⓘ Pago sujeto a cobro confirmado y revisión.</p><span class="btn w">Ver desglose</span><span class="btn g w" style="margin-top:6px">Sin pago autorizado</span>`,{tab:1}),
+ 'Opción C. Los ejemplos USD y MXN son independientes; reportado no significa disponible para pago.');
+
+mobile(16,'14 / Móvil: repertorio y contratos','QShow / Repertorio y contratos',['Repertorio','Contratos'],
+ phone(`${phHead('🔔 ◯')}<h4>Mi repertorio</h4><div class="box" style="padding:8px"><b>Flor de mi corazón</b> <span class="pill">Borrador</span>${[['Autoría declarada','Individual'],['Participación declarada','100%'],['ISWC','No disponible'],['Grabaciones','1 por completar'],['ISRC','No disponible']].map(([a,b])=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`).join('')}</div><span class="btn w" style="margin-top:10px">Revisar obra</span><span class="btn o w" style="margin-top:6px">+ Agregar composición</span><p class="mut" style="text-align:center;margin-top:8px">Datos sujetos a revisión</p>`),
+ phone(`${phHead('🔔 ◯')}<h4>Mis contratos</h4><div class="box" style="padding:8px"><b>Acuerdo de administración</b><br><span class="pill a" style="margin:4px 0">Pendiente de firma</span>${[['Obras','3 seleccionadas'],['Territorio','Según contrato'],['Vigencia','Según contrato']].map(([a,b])=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`).join('')}</div><span class="btn w" style="margin-top:10px">Revisar documento</span><span class="btn o w" style="margin-top:6px">Solicitar aclaración</span><p class="mut" style="text-align:center;margin-top:8px">El registro no otorga representación</p>`),
+ 'Opción C. Autoría declarada y autorización contractual conservan revisión y estados separados.');
+
+mobile(17,'15 / Móvil: cuenta y privacidad','QShow / Mi cuenta y privacidad',['Mi cuenta','Mis datos y privacidad'],
+ phone(`${phHead('◯')}<h4>Mi cuenta</h4><div class="box" style="padding:8px;margin-bottom:6px">◯ <b>Talento de muestra</b></div>${[['Datos personales',''],['Identificación','Por revisar'],['Datos fiscales','Por completar'],['Cuenta de pago','Por validar'],['Contraseña y acceso',''],['Mis datos y privacidad','']].map(([a,b])=>`<div class="row"><span>${a}${b?`<br><span class="mut">${b}</span>`:''}</span><span>›</span></div>`).join('')}<span class="btn w" style="margin-top:8px">Completar expediente</span>`),
+ phone(`${phHead('◯')}<h4>Mis datos y privacidad</h4>${['Aviso de privacidad','Acceder a mis datos','Corregir mis datos','Solicitar cancelación','Oponerme a un uso'].map(x=>`<div class="row"><span>${x}</span><span>›</span></div>`).join('')}<span class="btn w" style="margin:12px 0">Enviar solicitud ARCO</span><div class="row"><span>Recibir novedades (opcional)</span><span style="width:26px;height:14px;border-radius:8px;background:#D5D9E0;display:inline-block"></span></div><p class="mut" style="margin-top:6px">Las solicitudes se revisan según el caso.</p>`),
+ 'Opción C. ARCO es una vía para ejercer derechos; los permisos opcionales permanecen separados.');
+
+mobile(18,'16 / Móvil: identidad y cuenta de pago','QShow / Identidad y cuenta de pago',['Mi identificación','Cuenta de pago'],
+ phone(`${phHead('🔔 <div class="hamb"></div>')}<h4>Mi identificación</h4><span class="pill a">◷ Por revisar</span><div class="up" style="padding:22px 6px"><b>⇪</b>Frente del documento</div><div class="up" style="padding:22px 6px"><b>⇪</b>Reverso del documento</div><p class="mut" style="text-align:center">Sólo el equipo autorizado puede revisarlos</p><span class="btn w" style="margin-top:8px">Cargar documento</span>`),
+ phone(`${phHead('🔔 <div class="hamb"></div>')}<h4>Cuenta de pago</h4><span class="pill a">◷ Por validar</span><p class="lbl" style="margin-top:8px">Titular</p><div class="fld">&nbsp;</div><p class="lbl">País</p><div class="fld">▾</div><p class="lbl">Banco</p><div class="fld">▾</div><p class="lbl">Cuenta o CLABE</p><div class="fld">&nbsp;</div><span class="btn w" style="margin-top:8px">Guardar para revisión</span><p class="mut" style="text-align:center;margin-top:6px">Cambiar la cuenta requiere revisión</p>`),
+ 'Opción C. Cargar información no equivale a validarla. No se muestran documentos o cuentas reales.');
+
+/* 19 Concepto a producto */
+S.push(frame(19,'17 / Del concepto al producto',`<h2 class="t" style="margin:10px 0 40px">Qué existe hoy.<br>Qué falta implementar.</h2>
+<p class="tx" style="color:var(--gra)"><b>Disponible:</b> dirección visual, pantallas conceptuales, módulos y flujo propuesto, con datos ficticios, ahora con la marca ¿QShow?. Se conservaron los originales de la versión anterior.</p>
+<div style="margin-top:34px">${[['Experiencia','Cerrar navegación común, estados vacíos y de error, accesibilidad y validación con talentos.'],['Operación','Definir responsables, expediente documental, reglas de conciliación y doble revisión de pagos.'],['Contratación','Revisar contrato, facultades, formalidades de firma, privacidad, conservación y vía ARCO.'],['Tecnología','Implementar autenticación, separación de datos, almacenamiento privado, respaldos, importación y trazabilidad.']].map(([a,b])=>`<div style="display:flex;gap:40px;padding:16px 0"><b class="blue" style="width:140px">${a}</b><p class="tx">${b}</p></div>`).join('')}</div>
+<p class="mut" style="font-size:12px;margin-top:40px">Ninguna pantalla acredita cuentas activas, identidad verificada, firmas, conexión con organismos o pagos reales.</p>`));
+
+/* 20 Referencias */
+S.push(frame(20,'18 / Referencias y alcance de esta presentación',`<h2 class="t" style="margin:10px 0 30px">Fuentes para diseñar con precisión.</h2>
+${[['The MLC: obras y grabaciones','Alcance editorial y distinción de grabaciones. Las facultades concretas requieren revisión.'],['The MLC: formatos de estados','Reportes resumidos por obra y detalle; archivos TSV. La disponibilidad depende del expediente autorizado.'],['Privacidad en México: texto vigente','LFPDPPP, arts. 2, 7–9, 14–16 y disposiciones ARCO. Texto con reforma de noviembre de 2025.'],['INDAUTOR: tarifas 2026','Referencia oficial localizada para el derecho de registro; no equivale a contratar o ejecutar el trámite.']].map(([a,b])=>`<p class="blue" style="font-weight:700;font-size:18px;margin-top:16px">${a}</p><p class="tx" style="font-size:14px">${b}</p>`).join('')}
+<p class="mut" style="font-size:13px;margin-top:40px">Las pantallas se reconstruyeron como maquetas en HTML con la marca ¿QShow?. Sus textos, proporciones y navegación son exploratorios; el producto debe implementarse con componentes y activos maestros. Esta presentación no sustituye contratos, aviso de privacidad ni un dictamen jurídico.</p>`));
+
+/* montaje */
+const deck=document.getElementById('deck');
+deck.innerHTML=S.map((h,i)=>`<div class="wrap" id="s${i+1}"><section class="slide">${h}</section></div>`).join('');
+function fit(){document.documentElement.style.setProperty('--s',Math.min(1,(innerWidth-60)/1440,(innerHeight-60)/900))}
+fit();addEventListener('resize',fit);
+let cur=1;const tot=S.length;
+function go(d){cur=Math.max(1,Math.min(tot,cur+d));document.getElementById('s'+cur).scrollIntoView({behavior:'smooth',block:'center'});pos.textContent=cur+' / '+tot}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=+e.target.id.slice(1);pos.textContent=cur+' / '+tot}}),{threshold:.6});
+document.querySelectorAll('.wrap').forEach(w=>io.observe(w));
+</script>
+</body>
+</html>

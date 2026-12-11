@@ -25,6 +25,13 @@ Quien crea o interpreta música rara vez sabe qué derechos tiene, quién los co
 
 > Proyecto en desarrollo para el Legal AI Hackathon by Lawgic (11 de diciembre de 2026).
 
+## Propuesta visual
+
+20 láminas conceptuales de la plataforma, para web y móvil, con datos ficticios:
+
+- [Presentación en HTML](propuesta-visual/index.html) (se avanza con las flechas del teclado).
+- [Versión en PDF](propuesta-visual/QShow_Propuesta_Visual_Web_y_Movil_v1.0_2026-12-11.pdf).
+
 ## Estado
 
 🚧 Arranque del repositorio. La estructura y el código se irán agregando durante el hackathon.
