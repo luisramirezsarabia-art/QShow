@@ -53,7 +53,7 @@
 <main>
 <section id="form">
   <div class="ej">Cargar ejemplo:
-    <button type="button" data-ej="completo">✓ Alta completa</button>
+    <button type="button" data-ej="completo">✓ Alta de persona adulta</button>
     <button type="button" data-ej="menor">⚠ Menor sin representante</button>
     <button type="button" data-ej="sello">◷ Productor (persona moral)</button>
     <button type="button" data-ej="vacio">Limpiar</button>
@@ -63,6 +63,10 @@
     <h2><span class="n">1</span>¿Quién se registra?</h2>
     <p class="ayuda">La persona titular de los derechos: quien escribió, compuso, interpretó o produjo.</p>
     <label for="nombreLegal">Nombre legal completo (o razón social)</label><input id="nombreLegal" autocomplete="name" maxlength="160" placeholder="Como aparece en la identificación">
+    <div class="g2">
+      <div><label for="tipoPersona">Tipo de persona</label><select id="tipoPersona"><option value="">Según el RFC</option><option value="fisica">Persona física</option><option value="moral">Persona moral (empresa o asociación)</option></select></div>
+      <div><label for="residencia">Nacionalidad o residencia</label><select id="residencia"><option value="mx">Mexicana o residente en México</option><option value="extranjero">Extranjera sin residencia en México</option></select></div>
+    </div>
     <label for="nombreArtistico">Nombre artístico <span class="opc">(opcional)</span></label><input id="nombreArtistico" maxlength="120" placeholder="Como aparece en plataformas">
     <fieldset class="sin-borde"><legend id="lblTipos">Tipo de talento (puedes marcar varios)</legend>
     <div class="tipos">
@@ -76,12 +80,12 @@
 
   <div class="card">
     <h2><span class="n">2</span>Contacto y claves</h2>
-    <p class="ayuda">Correo y teléfono son obligatorios. CURP y RFC son opcionales ahora, pero se pedirán antes del contrato y del primer pago.</p>
+    <p class="ayuda">Correo y teléfono son obligatorios. CURP y RFC son opcionales ahora, pero se pedirán antes del contrato y del primer pago. Una persona extranjera sin estancia regular no tiene CURP y puede dar su número de identificación fiscal.</p>
     <div class="g2">
       <div><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="email" maxlength="254" placeholder="nombre@ejemplo.mx"></div>
-      <div><label for="telefono">Teléfono (10 dígitos)</label><input id="telefono" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="33 1234 5678"></div>
+      <div><label for="telefono">Teléfono <span class="opc">(10 dígitos o +código de país)</span></label><input id="telefono" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="33 1234 5678"></div>
       <div><label for="curp">CURP <span class="opc">(18 caracteres, opcional)</span></label><input id="curp" autocomplete="off" maxlength="22" autocapitalize="characters" spellcheck="false" placeholder="AAAA000000HAAAAA00"></div>
-      <div><label for="rfc">RFC <span class="opc">(13 física · 12 moral, opcional)</span></label><input id="rfc" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" placeholder="AAAA000000AA0"></div>
+      <div><label for="rfc">RFC o identificador fiscal extranjero <span class="opc">(opcional)</span></label><input id="rfc" autocomplete="off" maxlength="22" autocapitalize="characters" spellcheck="false" placeholder="AAAA000000AA0"></div>
     </div>
   </div>
 
@@ -89,7 +93,7 @@
     <h2><span class="n">3</span>Aviso de privacidad</h2>
     <p class="ayuda">Léelo antes de aceptar. Al marcar la casilla queda constancia de la fecha y hora.</p>
     <div class="aviso-priv" id="avisoTexto" tabindex="0" aria-label="Aviso de privacidad simplificado">
-      <h3>Aviso de privacidad simplificado · versión A-0.2 ⚖️ VALIDAR</h3>
+      <h3>Aviso de privacidad simplificado · versión A-0.3 ⚖️ VALIDAR</h3>
       <p><b>Responsable.</b> <span class="pend">[nombre completo de la persona física o denominación de la persona moral]</span>, que opera la plataforma QShow, con domicilio en <span class="pend">[domicilio del responsable]</span>.</p>
       <h3>Datos que tratamos</h3>
       <p>Nombre legal y artístico, tipo de talento, correo, teléfono, CURP, RFC, la referencia (nombre de archivo) de tu identificación y, si aplica, los datos de tu representante. <b>No pedimos datos sensibles</b>. Los datos bancarios no se piden en esta etapa; si después se necesitan para pagarte, te los pediremos por separado.</p>
@@ -99,14 +103,16 @@
         <li>Diagnosticar los derechos de tu repertorio y preparar el contrato de administración.</li>
         <li>Recibir reportes de uso, cobrar y liquidarte regalías.</li>
       </ul>
-      <p>Las tres finalidades son necesarias para la relación jurídica que solicitas. Mientras no firmes el contrato, las tratamos con el consentimiento que otorgas al marcar la casilla; una vez firmado, los datos necesarios para cumplirlo no requieren consentimiento (art. 9, fracc. IV). No hay finalidades secundarias: no usamos tus datos para publicidad ni para nada distinto. Para cobrar tus regalías compartimos los datos necesarios con sociedades de gestión colectiva, plataformas y usuarios de tu repertorio.</p>
+      <p>Las tres finalidades son necesarias para la relación jurídica que solicitas. Mientras no firmes el contrato, las tratamos con el consentimiento que otorgas al marcar la casilla; una vez firmado, los datos necesarios para cumplirlo no requieren consentimiento (art. 9, fracc. IV). No hay finalidades secundarias: no usamos tus datos para publicidad ni para nada distinto.</p>
+      <h3>Transferencias</h3>
+      <p>Transferimos los datos estrictamente necesarios (nombre, nombre artístico, RFC o identificador y participación en las obras) a sociedades de gestión colectiva y a plataformas digitales, nacionales o extranjeras, para cobrar tus regalías. Estas transferencias no requieren tu consentimiento por ser necesarias para el contrato que solicitas (LFPDPPP, art. 36, fraccs. IV y VII).</p>
       <h3>Limitar el uso o divulgación</h3>
       <p>Puedes pedir en cualquier momento, escribiendo a <span class="pend">[correo de privacidad]</span>, que no usemos tus datos para algo distinto a las finalidades indicadas o que no los compartamos más allá de lo necesario para cobrar tus regalías; te responderemos por el mismo medio.</p>
       <h3>Derechos ARCO y revocación</h3>
       <p>Puedes pedir el acceso, rectificación, cancelación u oposición (derechos ARCO) y revocar tu consentimiento, sin efectos retroactivos, escribiendo a <span class="pend">[correo de privacidad]</span>. En esta demostración los datos que capturas <b>sólo se guardan en este navegador</b>, hasta que los borres con el botón Borrar mis datos: no se envían a ningún servidor. La página sólo descarga la tipografía desde Google Fonts, sin los datos que capturas (Google recibe, como en cualquier página, la dirección IP de tu equipo).</p>
       <h3>Aviso integral y cambios</h3>
       <p>Consulta el aviso de privacidad integral en <span class="pend">[dirección del aviso integral]</span>. Cualquier cambio se te avisará por correo electrónico.</p>
-      <p class="nota">Fundamento: LFPDPPP (DOF 20-03-2025), arts. 2, fracc. VII, 7, 9, fracc. IV, 14, 15, 16, fracc. II, y 21. Si llena un representante, el consentimiento por el menor o incapaz lo otorga éste (CCF, art. 23).</p>
+      <p class="nota">Fundamento: LFPDPPP (DOF 20-03-2025), arts. 2, fracc. VII, 7, 9, fracc. IV, 14, 15, 16, fracc. II, 21, 35 y 36. Si llena un representante, el consentimiento por la persona menor de edad lo otorga éste (CCF, arts. 23 y 425).</p>
     </div>
     <label class="chk"><input type="checkbox" id="privAcepto"> He leído el aviso de privacidad y acepto el tratamiento de mis datos y, si actúo como representante, de los de la persona que represento, para las finalidades descritas.</label>
     <p class="constancia" id="privConst" aria-live="polite">Sin aceptar.</p>
@@ -119,11 +125,12 @@
       <label><input type="radio" name="calidad" value="titular"> Soy la persona titular de los derechos</label>
       <label><input type="radio" name="calidad" value="representante"> Soy su representante</label>
     </div>
+    <div id="boxMayor" hidden><label class="chk"><input type="checkbox" id="mayorEdad"> Declaro ser mayor de edad (18 años cumplidos).</label></div>
     <div id="boxRep" class="rep" hidden>
       <label for="repNombre">Nombre legal del representante</label><input id="repNombre" maxlength="160" placeholder="Quien firma por la persona titular">
       <div class="g2">
-        <div><label for="repCaracter">Carácter</label><select id="repCaracter"><option value="">Elige…</option><option value="patria">Patria potestad (madre o padre)</option><option value="tutela">Tutela</option><option value="apoderado">Apoderado (poder o mandato)</option></select></div>
-        <div><label for="repDoc">Documento que lo acredita</label><input id="repDoc" maxlength="160" placeholder="Acta de nacimiento, poder notarial…"></div>
+        <div><label for="repCaracter">Carácter</label><select id="repCaracter"><option value="">Elige…</option><option value="patria">Patria potestad (padres o abuelos)</option><option value="tutela">Tutela</option><option value="apoderado">Apoderado (poder o mandato)</option></select></div>
+        <div><label for="repDoc">Documento que lo acredita</label><input id="repDoc" maxlength="160" placeholder="Acta de nacimiento, auto de tutela, poder notarial…"></div>
       </div>
     </div>
     <label class="chk"><input type="checkbox" id="declaro"> Declaro, bajo mi responsabilidad, que los datos son ciertos y que tengo la calidad que marqué.</label>

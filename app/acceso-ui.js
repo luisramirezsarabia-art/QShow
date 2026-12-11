@@ -4,8 +4,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CLAVE = 'qshow.etapaA.talento';
-  const AVISO_VERSION = 'A-0.2';
   const A = QShowAcceso;
+  const AVISO_VERSION = A.AVISO_VERSION;
 
   // Fecha y hora de la aceptación del aviso; se fija al marcar la casilla y se borra al desmarcarla.
   let privFecha = null;
@@ -15,7 +15,7 @@
     completo: {
       nombreLegal: 'Valeria Montes Ochoa', nombreArtistico: 'Vale Montes', tipos: ['autor', 'interprete'],
       correo: 'vale.montes@ejemplo.mx', telefono: '33 1234 5678', curp: 'MOOV950412MJCNCL09', rfc: 'MOOV950412AB3',
-      calidad: 'titular', declara: true, identificacion: { tipo: 'ine', archivo: 'ine_vale_montes.pdf' }, acepta: true
+      calidad: 'titular', mayorEdad: true, declara: true, identificacion: { tipo: 'ine', archivo: 'ine_vale_montes.pdf' }, acepta: true
     },
     menor: {
       nombreLegal: 'Mateo Ruiz Salas', nombreArtistico: 'Matt Ruiz', tipos: ['compositor', 'interprete'],
@@ -23,7 +23,7 @@
       calidad: 'titular', declara: true, identificacion: { tipo: 'pasaporte', archivo: 'pasaporte_mateo.jpg' }, acepta: true
     },
     sello: {
-      nombreLegal: 'Sello Demo, S.A. de C.V.', nombreArtistico: 'Sello Demo', tipos: ['productor'],
+      nombreLegal: 'Sello Demo, S.A. de C.V.', nombreArtistico: 'Sello Demo', tipos: ['productor'], tipoPersona: 'moral',
       correo: 'contacto@sellodemo.ejemplo.mx', telefono: '+52 55 5555 0101', curp: '', rfc: 'SDE190101AB1',
       calidad: 'representante', representante: { nombre: 'Luis Pérez Gil', caracter: 'apoderado', documento: '' }, declara: true,
       identificacion: { tipo: 'acta', archivo: '' }, acepta: true
@@ -40,7 +40,7 @@
     } else { el.textContent = 'Sin aceptar.'; el.className = 'constancia'; }
   }
   function pintarArchivo() { $('idNombre').textContent = archivo ? `Referencia guardada: ${archivo} (no se sube)` : 'Sin archivo.'; }
-  function mostrarRep() { $('boxRep').hidden = calidad() !== 'representante'; }
+  function mostrarRep() { $('boxRep').hidden = calidad() !== 'representante'; $('boxMayor').hidden = calidad() !== 'titular'; }
   const calidad = () => { const r = document.querySelector('input[name=calidad]:checked'); return r ? r.value : ''; };
 
   const str = v => (typeof v === 'string' ? v : '');
@@ -52,6 +52,9 @@
     const tipos = Array.isArray(o.tipos) ? o.tipos : [];
     document.querySelectorAll('input[name=tipo]').forEach(c => { c.checked = tipos.includes(c.value); });
     document.querySelectorAll('input[name=calidad]').forEach(r => { r.checked = r.value === o.calidad; });
+    $('tipoPersona').value = ['fisica', 'moral'].includes(o.tipoPersona) ? o.tipoPersona : '';
+    $('residencia').value = o.residencia === 'extranjero' ? 'extranjero' : 'mx';
+    $('mayorEdad').checked = o.mayorEdad === true;
     const rep = obj(o.representante);
     $('repNombre').value = str(rep.nombre); $('repCaracter').value = A.CARACTER[rep.caracter] && Object.prototype.hasOwnProperty.call(A.CARACTER, rep.caracter) ? rep.caracter : ''; $('repDoc').value = str(rep.documento);
     $('declaro').checked = o.declara === true;
@@ -71,7 +74,8 @@
       tipos: [...document.querySelectorAll('input[name=tipo]:checked')].map(c => c.value),
       correo: $('correo').value, telefono: $('telefono').value, curp: $('curp').value, rfc: $('rfc').value,
       privacidad: { aceptado: $('privAcepto').checked, fecha: $('privAcepto').checked ? privFecha : null, version: AVISO_VERSION },
-      calidad: calidad(), declara: $('declaro').checked,
+      tipoPersona: $('tipoPersona').value, residencia: $('residencia').value,
+      calidad: calidad(), mayorEdad: calidad() === 'titular' && $('mayorEdad').checked, declara: $('declaro').checked,
       representante: calidad() === 'representante' ? { nombre: $('repNombre').value, caracter: $('repCaracter').value, documento: $('repDoc').value } : null,
       identificacion: { tipo: $('idTipo').value, archivo }
     };
@@ -90,8 +94,9 @@
     const exp = `<dl class="exp">
       ${fila('Folio', e.folio)}${fila('Nombre legal', e.nombreLegal)}${fila('Nombre artístico', e.nombreArtistico)}
       ${fila('Persona', e.persona === 'moral' ? 'Moral' : 'Física')}${fila('Tipo de talento', e.tiposTexto.join(', '))}
-      ${fila('Correo', e.correo)}${fila('Teléfono', e.telefono)}${fila('CURP', e.curp)}${fila('RFC', e.rfc)}
-      ${e.edad != null ? fila('Edad (según CURP)', `${e.edad} años${e.menor ? ' · menor de edad' : ''}`) : ''}
+      ${fila('Residencia', e.residencia === 'extranjero' ? 'Extranjera sin residencia en México' : 'Mexicana o residente en México')}
+      ${fila('Correo', e.correo)}${fila('Teléfono', e.telefono)}${fila('CURP', e.curp)}${fila(e.nifExtranjero ? 'Identificador fiscal extranjero' : 'RFC', e.rfc)}
+      ${e.edad != null ? fila(`Edad (según ${e.fuenteEdad})`, `${e.edad} años${e.menor ? ' · menor de edad' : ''}`) : e.mayorEdadDeclarada ? fila('Edad', 'Mayor de edad (declarada, sin acreditar)') : ''}
       ${fila('Calidad', e.calidad === 'representante' ? 'Representante' : e.calidad === 'titular' ? 'Titular' : '')}${e.representante ? fila('Representante', rep) : ''}
       ${fila('Identificación', e.identificacion.archivo ? `${IDF[e.identificacion.tipo] || 'Documento'}: ${e.identificacion.archivo}` : '')}
       ${fila('Aviso de privacidad', e.privacidad.fecha ? `Aceptado ${new Date(e.privacidad.fecha).toLocaleString('es-MX')} · versión ${e.privacidad.version || 's/v'}` : 'Sin aceptar')}
@@ -106,10 +111,10 @@
       <div class="card"><h2>Ruta de acción</h2>${pasos}
         <p class="aviso">${esc(d.advertencia)} Motor de reglas v${esc(d.version)} · ${esc(new Date().toLocaleString('es-MX'))}</p>
         <div class="acciones">
-          <button type="button" class="btn" id="pasar"${bloq ? ' disabled aria-describedby="motivoBloq"' : ''}>Pasar a repertorio (Etapa B) →</button>
+          <button type="button" class="btn" id="pasar"${bloq ? ' disabled aria-describedby="motivoBloq"' : ''}>Ir al repertorio (Etapa B) →</button>
           <button type="button" class="btn o" id="json">Descargar expediente (JSON)</button>
           <button type="button" class="btn o" id="imprimir">Imprimir</button>
-        </div>${bloq ? '<p class="nota" id="motivoBloq">Corrige lo marcado en rojo para pasar al repertorio.</p>' : ''}</div></div>`;
+        </div>${bloq ? '<p class="nota" id="motivoBloq">Corrige lo marcado en rojo para ir al repertorio.</p>' : ''}</div></div>`;
     $('pasar').onclick = () => {
       if (bloq) return;
       // Se recalcula con el formulario actual: si algo cambió (por ejemplo, se retiró la aceptación del aviso) manda lo vigente.
