@@ -78,11 +78,20 @@ Cruce de reportes de regalías: [`app/reportes.html`](app/reportes.html).
 - Separa lo cobrable de lo que está por confirmar, sin facultades, sin cruce, duplicado o inválido; no convierte monedas.
 - Pruebas: `node app/test/reportes.test.js`.
 
-Las páginas A a D están ligadas por una barra de etapas.
+## MVP · Etapa E: Liquidación y pago
+
+Del cobro reportado al estado de cuenta del talento: [`app/liquidacion.html`](app/liquidacion.html).
+
+- Toma lo cobrable de la etapa D (sólo con fecha de cobro), aplica comisión, IVA y retenciones, y arma el estado de cuenta por titular y moneda.
+- Trunca al centavo sin redondear; las fracciones se acumulan en renglón propio y entran al bruto cuando suman un centavo.
+- Doble revisión antes de pagar e historial por periodo que bloquea el doble pago.
+- Pruebas: `node app/test/liquidacion.test.js`.
+
+Las páginas A a E están ligadas por una barra de etapas.
 
 ## Estado
 
-🚧 En desarrollo durante el hackathon. Etapas A (acceso), B (repertorio), C (contrato) y D (reportes) con MVP funcional; la E (liquidación) está en revisión; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
+🚧 En desarrollo durante el hackathon. Etapas A (acceso), B (repertorio), C (contrato), D (reportes) y E (liquidación) con MVP funcional; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
 
 ---
 
