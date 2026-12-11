@@ -204,4 +204,11 @@ t('Cuentas: art. 2571 al final', () => assert.ok(R.FUNDAMENTOS.cuentas.texto.end
 t('montoTexto conserva el texto original del CSV', () => { const f = fila(todo(), 'R3-2'); assert.strictEqual(f.montoTexto, '1.480,50'); assert.strictEqual(f.monto, 1480.5); });
 t('bmi_andi.csv se clasifica como mexicana (heurística por nombre)', () => { const e = unaFila({ territorio: 'US', iswc: 'T0345246801' }); e[0].tipoFuente = 'sociedad'; e[0].nombre = 'bmi_andi.csv'; assert.strictEqual(R.cruzar(e, [flor()], facs(), { hoy }).filas[0].sociedadMx, true); });
 
+// Integración D → E: un cruce generado por reportes.js (no escrito a mano) llega a la liquidación.
+const L = require('../liquidacion.js');
+const conFecha = f => R.cruzar([Object.assign(rep('distribuidora_2026-10.csv', 'R1'), { fechaCobro: f })], [flor(), lluvia()], facs(), { hoy });
+t('D → E: con fecha de cobro las filas cobrables llegan como cobradas', () => { const c = conFecha('2026-11-05'); assert.strictEqual(c.liquidable, true); assert.strictEqual(c.reportes[0].fechaCobro, '2026-11-05'); const cob = c.filas.filter(f => f.cobrable); assert.ok(cob.length > 0); assert.ok(cob.every(f => f.fechaCobro === '2026-11-05')); const d = L.desdeCruceD(JSON.parse(JSON.stringify(c))); assert.strictEqual(d.error, null); assert.ok(d.filas.length > 0); assert.ok(d.filas.every(f => f.cobrado === true && f.fechaCobro === '2026-11-05')); });
+t('D → E: sin fecha de cobro las filas quedan por cobrar', () => { const d = L.desdeCruceD(JSON.parse(JSON.stringify(conFecha('')))); assert.ok(d.filas.length > 0); assert.ok(d.filas.every(f => f.cobrado === false)); });
+t('D: fecha de cobro futura o inexistente se descarta con aviso', () => { ['2026-12-12', '2026-02-30', '05/11/2026'].forEach(x => { const c = conFecha(x); assert.strictEqual(c.reportes[0].fechaCobro, ''); assert.ok(c.filas.every(f => f.fechaCobro === '')); assert.ok(c.avisos.some(a => a.includes('fecha de cobro'))); }); });
+
 console.log(`${ok} pruebas aprobadas`);

@@ -11,7 +11,8 @@
  *   formato: '1',                     // cambia sólo si se rompe la compatibilidad
  *   generado: '2026-12-11T18:00:00.000Z',
  *   liquidable: true | false,         // false si las facultades fueron simuladas o de ejemplo: la etapa E NO liquida
- *   reportes: [{ id: 'R1', nombre, tipoFuente, parteDelTitular, filas, avisos: [texto] }],
+ *   reportes: [{ id: 'R1', nombre, tipoFuente, parteDelTitular, fechaCobro, filas, avisos: [texto] }],
+ *                                     // fechaCobro: 'AAAA-MM-DD' en que el pago de ese reporte se acreditó a QShow ('' si aún no)
  *                                     // parteDelTitular: true = el estado de cuenta ya viene a nombre del titular
  *   filas: [{                         // una por renglón de datos de cada CSV, en el orden de lectura
  *     id: 'R1-3',                     // reporte + número de renglón del archivo (encabezado = 1)
@@ -36,6 +37,7 @@
  *     titulares: [{ nombre, tipo: 'autor' | 'interprete' | 'productor', pct: 60 | null }],
  *                                     // pct: participación capturada en la etapa B; null = no capturada (autor) o según contrato (fonograma)
  *     montoEsParteDelTitular: true | false,  // true: no volver a aplicar pct sobre el monto
+ *     fechaCobro: '2026-11-05' | '',  // del reporte; la etapa E sólo da por cobrada (y cobra comisión sobre) la fila que la trae
  *     cobrable: true | false          // true = entra a la liquidación de la etapa E (cruzadas y ajustes cruzados con facultad)
  *   }],
  *   // Reglas de titular: distribuidora paga al titular de la cuenta (normalmente el productor); si sólo
@@ -335,6 +337,16 @@
   //   obras: obra o arreglo de obras con el esquema de la etapa B (app/motor.js).
   //   facultades: arreglo facultadesPorObra de la etapa C (QShowContrato.preparar).
   //   opciones: { hoy: Date }
+  // 'AAAA-MM-DD' de calendario real y no posterior a hoy; si no, ''.
+  function fechaValida(v, hoyISO) {
+    const s = typeof v === 'string' ? v.trim() : '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return '';
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return '';
+    return s <= hoyISO ? s : '';
+  }
+
   function cruzar(entrada, obras, facultades, op) {
     op = op || {};
     const hoyISO = (op.hoy instanceof Date && !isNaN(op.hoy) ? op.hoy : new Date()).toISOString().slice(0, 10);
@@ -345,15 +357,18 @@
     facultades = [].concat(facultades || []).filter(x => x && typeof x === 'object' && txt(x.obra) && txt(x.titular))
       .map(x => Object.assign({}, x, { obra: txt(x.obra), titular: txt(x.titular), territorio: txt(x.territorio), derechos: arr(x.derechos).map(txt), facultades: arr(x.facultades).map(txt) }));
     const simulado = !!op.simulado;
+    const avisos0 = [];
     const reportes = [];
     let filasIn = [];
     entrada = entrada || [];
     if (entrada.length && entrada[0] && Array.isArray(entrada[0].filas)) {
       entrada.forEach((r, i) => {
         const id = r.id || 'R' + (i + 1);
-        reportes.push({ id, nombre: r.nombre || id, tipoFuente: r.tipoFuente || null, parteDelTitular: r.parteDelTitular === true, filas: r.filas.length, avisos: r.avisos || [] });
+        const fc = fechaValida(r.fechaCobro, hoyISO);
+        reportes.push({ id, nombre: r.nombre || id, tipoFuente: r.tipoFuente || null, parteDelTitular: r.parteDelTitular === true, fechaCobro: fc, filas: r.filas.length, avisos: r.avisos || [] });
+        if (txt(r.fechaCobro).trim() && !fc) avisos0.push(`${id}: la fecha de cobro "${txt(r.fechaCobro)}" no es válida (AAAA-MM-DD, no futura); el reporte queda por cobrar.`);
         const cxr = conexosDe(r.nombre);
-        r.filas.forEach(f => filasIn.push(Object.assign({}, f, { reporte: id, nombreReporte: r.nombre || '', conexos: conexosDe(f.fuente) || cxr, parteDelTitular: r.parteDelTitular === true, tipoFuente: TIPOS_FUENTE[r.tipoFuente] ? r.tipoFuente : (f.tipoFuente || null) })));
+        r.filas.forEach(f => filasIn.push(Object.assign({}, f, { reporte: id, nombreReporte: r.nombre || '', conexos: conexosDe(f.fuente) || cxr, parteDelTitular: r.parteDelTitular === true, fechaCobro: fc, tipoFuente: TIPOS_FUENTE[r.tipoFuente] ? r.tipoFuente : (f.tipoFuente || null) })));
       });
     } else {
       filasIn = entrada.map((f, i) => Object.assign({ reporte: 'R1', linea: i + 2 }, f));
@@ -364,7 +379,7 @@
     const dic = () => Object.create(null); // sin prototipo: un título como "constructor" no choca
     const porIsrc = dic(), porIswc = dic(), porTitulo = dic();
     const alTitulo = (k, v) => { if (k) (porTitulo[k] = porTitulo[k] || []).push(v); };
-    const avisos = [];
+    const avisos = avisos0;
     obras.forEach(o => {
       const iw = limpiarId(o.iswc); if (iswcValido(iw)) porIswc[iw] = o;
       alTitulo(titNorm(o.titulo), { obra: o, grab: null });
@@ -386,7 +401,8 @@
         reproducciones: typeof f.reproducciones === 'number' && isFinite(f.reproducciones) ? f.reproducciones : null,
         monto: typeof f.monto === 'number' && isFinite(f.monto) ? f.monto : null, montoTexto: typeof f.montoTexto === 'string' ? f.montoTexto : '', moneda: f.moneda || '',
         tipoFuente: TIPOS_FUENTE[f.tipoFuente] ? f.tipoFuente : null, derecho: null,
-        estado: null, motivo: '', cruce: null, titulares: [], cobrable: false, montoEsParteDelTitular: f.parteDelTitular === true
+        estado: null, motivo: '', cruce: null, titulares: [], cobrable: false, montoEsParteDelTitular: f.parteDelTitular === true,
+        fechaCobro: typeof f.fechaCobro === 'string' ? f.fechaCobro : ''
       };
       const marca = (estado, motivo, accion) => { fila.estado = estado; fila.motivo = motivo; if (accion) pend.push({ fila: fila.id, estado, texto: motivo, accion }); return fila; };
 

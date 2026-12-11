@@ -6,7 +6,7 @@
 
    A) Formato de la etapa D, versión '1' (app/reportes.js de la etapa D): se reconoce por formato === '1' y se
       traduce con desdeCruceD(). Sólo se liquida si liquidable === true, y sólo las filas con cobrable === true
-      (cobrado = cobrable). derecho 'autor' → obra; 'fonograma' → grabación. Si los titulares de una fila de
+      (la etapa D pone a cada fila la fecha de cobro de su reporte). derecho 'autor' → obra; 'fonograma' → grabación. Si los titulares de una fila de
       fonograma son sólo el intérprete o sólo el productor, la fila paga únicamente esa parte (beneficiario). Si
       montoEsParteDelTitular === true con un solo titular, el monto entero es de ese titular; en filas de autor es
       obligatorio (si no, se rechaza). Sólo se da por cobrada la fila con fechaCobro (AAAA-MM-DD). Se usa montoTexto
