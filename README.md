@@ -84,7 +84,7 @@ Cruce de reportes de regalías: [`app/reportes.html`](app/reportes.html).
 
 - Importa CSV con columnas reconocibles (distribuidoras, The MLC y sociedades de gestión; probado sólo con reportes de muestra ficticios) y los cruza por ISRC, ISWC o título con la obra de la etapa B.
 - En este MVP la etapa C todavía no guarda el mandato firmado: las facultades se simulan con las reglas de C y el cruce queda marcado como no liquidable.
-- Cada reporte lleva la fecha en que QShow recibió su depósito; sin ella, o si el depósito no cuadra con el reporte, la etapa E deja esas filas por cobrar y sin comisión. El cotejo contra el comprobante bancario queda para el piloto.
+- Cada reporte lleva la fecha en que QShow recibió su depósito. Si el dinero no ha llegado o el depósito no cuadra con el reporte, la fecha se deja vacía y la etapa E deja esas filas por cobrar y sin comisión. QShow no verifica el depósito: el cotejo contra el comprobante bancario queda para el piloto.
 - Separa lo cobrable de lo que está por confirmar, sin facultades, sin cruce, duplicado o inválido; no convierte monedas.
 - Pruebas: `node app/test/reportes.test.js`.
 
