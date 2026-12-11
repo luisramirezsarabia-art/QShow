@@ -38,6 +38,15 @@ Diagrama de flujo por responsable (talento, QShow, equipo jurídico y revisor), 
 
 - [Diagrama en HTML](flujo/index.html) · [PDF](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.pdf) · [PNG](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.png)
 
+## MVP · Etapa A: Acceso
+
+Alta del talento: [`app/acceso.html`](app/acceso.html).
+
+- Registro con aviso de privacidad, identificación, persona física o moral, residencia y representante de menores.
+- Semáforo con hallazgos y ruta de acción; al aprobar pasa el expediente a la etapa B.
+- Pruebas: `node app/test/acceso.test.js`.
+- **Demo: usa sólo datos ficticios.** El expediente queda en el almacenamiento local del navegador, sin cifrar.
+
 ## MVP · Etapa B: Repertorio
 
 Diagnóstico de derechos de una obra musical: [`app/index.html`](app/index.html).
@@ -61,9 +70,19 @@ Es un diagnóstico orientativo por reglas, no asesoría legal. ⚖️ Los fundam
 
 > Borrador para revisión del abogado. ⚖️ VALIDAR fundamentos antes de usarlo con un talento real.
 
+## MVP · Etapa D: Reportes
+
+Cruce de reportes de regalías: [`app/reportes.html`](app/reportes.html).
+
+- Importa CSV de distribuidoras, The MLC y sociedades de gestión; los cruza por ISRC, ISWC o título con el repertorio (B) y las facultades del mandato (C).
+- Separa lo cobrable de lo que está por confirmar, sin facultades, sin cruce, duplicado o inválido; no convierte monedas.
+- Pruebas: `node app/test/reportes.test.js`.
+
+Las páginas A a D están ligadas por una barra de etapas.
+
 ## Estado
 
-🚧 En desarrollo durante el hackathon. Etapas B (repertorio) y C (contrato) con MVP funcional; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
+🚧 En desarrollo durante el hackathon. Etapas A (acceso), B (repertorio), C (contrato) y D (reportes) con MVP funcional; la E (liquidación) está en revisión; las demás etapas siguen la [ruta de trabajo](flujo/index.html).
 
 ---
 

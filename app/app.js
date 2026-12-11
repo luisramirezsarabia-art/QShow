@@ -91,7 +91,8 @@
       <div class="card"><h2>Hallazgos (${d.hallazgos.length})</h2><p class="ayuda">Primero lo que impide avanzar; después lo que conviene atender.</p>${hz}</div>
       <div class="card"><h2>Ruta de acción</h2>${pasos}
         <p class="aviso">${esc(d.advertencia)} Motor de reglas v${esc(d.version)} · ${new Date().toLocaleString('es-MX')}</p>
-        <div class="acciones">${d.semaforo !== 'rojo' ? '<a class="btn" href="contrato.html" style="text-decoration:none">Pasar a contrato (Etapa C) →</a>' : ''}<button class="btn o" id="json">Descargar expediente (JSON)</button><button class="btn o" onclick="print()">Imprimir</button></div></div></div>`;
+        <div class="acciones">${d.semaforo !== 'rojo' ? '<a class="btn" href="contrato.html" style="text-decoration:none">Pasar a contrato (Etapa C) →</a>' : ''}<button class="btn o" id="json">Descargar expediente (JSON)</button><button class="btn o" id="imprimir">Imprimir</button></div></div></div>`;
+    $('imprimir').onclick = () => print();
     $('json').onclick = () => {
       const blob = new Blob([JSON.stringify({ obra: o, diagnostico: d }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);

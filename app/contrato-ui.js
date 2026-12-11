@@ -62,7 +62,7 @@
       <div class="card"><h2>Validación del revisor</h2><p class="ayuda">Sin todas las casillas, QShow no activa las facultades.</p>
         <ul class="revisor">${r.checklist.map((x, i) => `<li><input type="checkbox" class="rv" id="rv${i}"><label for="rv${i}" style="margin:0;font-weight:500;color:var(--gra)">${esc(x)}</label></li>`).join('')}</ul>
         <p class="estado" id="estado"></p>
-        <div class="acciones"><button class="btn o" id="json">Descargar expediente (JSON)</button><button class="btn o" onclick="print()">Imprimir</button></div></div>` : ''}
+        <div class="acciones"><button class="btn o" id="json">Descargar expediente (JSON)</button><button class="btn o" id="imprimir">Imprimir</button></div></div>` : ''}
     </div>`;
     if (!r.puede) return;
     const actualizar = () => {
@@ -73,6 +73,7 @@
     };
     document.querySelectorAll('.rv, #leido').forEach(c => c.onchange = actualizar);
     actualizar();
+    $('imprimir').onclick = () => print();
     $('json').onclick = () => {
       const blob = new Blob([JSON.stringify({ obra, diagnostico: diag, parametros: p, contrato: r }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
