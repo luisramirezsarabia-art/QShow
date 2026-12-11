@@ -19,8 +19,8 @@
       grabaciones: [{ version: 'Original', interprete: 'Carla Méndez', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00002', anio: 2024 }] }
   ];
   const MANDATOS_EJEMPLO = [
-    { talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] },
-    { talento: 'Sello Demo, S.A.', derechos: ['productor'], personaMoral: true, territorio: 'México y Estados Unidos', vigencia: 3, comision: 15, facultades: ['cobrar', 'reportes'] }
+    { socioSGC: 'no', talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] },
+    { socioSGC: 'no', talento: 'Sello Demo, S.A.', derechos: ['productor'], personaMoral: true, territorio: 'México y Estados Unidos', vigencia: 3, comision: 15, facultades: ['cobrar', 'reportes'] }
   ];
 
   const ESTADOS = {
@@ -83,7 +83,7 @@
       <button class="btn o" id="simBtn" style="margin-top:10px">Simular mandato</button><div id="simMsg"></div></div>`;
     $('simBtn').onclick = () => {
       const p = personas[Number($('simTal').value)] || personas[0];
-      const r = C.preparar(o, M.diagnosticar(o), { talento: p.nombre, derechos: Object.keys(p.tipos), territorio: $('simTer').value, vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] });
+      const r = C.preparar(o, M.diagnosticar(o), { socioSGC: 'no', talento: p.nombre, derechos: Object.keys(p.tipos), territorio: $('simTer').value, vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] });
       if (!r.puede) { $('simMsg').innerHTML = `<p class="ayuda" style="color:var(--rojo);margin-top:8px">La etapa C no permite el mandato: ${esc(r.bloqueos.map(b => b.titulo).join('; '))}. Resuélvelo en la etapa C.</p>`; return; }
       facultades = r.facultadesPorObra; origen.facultades = 'Simuladas con las reglas de la etapa C'; origen.simulado = true;
       pintarRepertorio();

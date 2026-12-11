@@ -19,7 +19,7 @@ const lluvia = () => ({
   autores: [{ nombre: 'Carla Méndez', rol: 'letra y música', pct: 100 }],
   grabaciones: [{ version: 'Original', interprete: 'Carla Méndez', productor: 'Sello Demo, S.A.', isrc: 'MX-A12-24-00002', anio: 2024 }]
 });
-const mandato = (obra, p) => C.preparar(obra, M.diagnosticar(obra, hoy), Object.assign({ talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] }, p), hoy).facultadesPorObra.map(x => Object.assign({ fechaInicio: '2025-01-01', fechaFin: '2029-12-31' }, x));
+const mandato = (obra, p) => C.preparar(obra, M.diagnosticar(obra, hoy), Object.assign({ socioSGC: 'no', talento: 'Ana Ruiz', derechos: ['autor', 'interprete'], territorio: 'México y Estados Unidos', vigencia: 3, comision: 20, facultades: ['cobrar', 'reportes'] }, p), hoy).facultadesPorObra.map(x => Object.assign({ fechaInicio: '2025-01-01', fechaFin: '2029-12-31' }, x));
 const sello = (p) => mandato(flor(), Object.assign({ talento: 'Sello Demo, S.A.', derechos: ['productor'], personaMoral: true }, p));
 const facs = () => mandato(flor()).concat(sello());
 const csv = n => fs.readFileSync(path.join(__dirname, '..', 'datos', n), 'utf8');
@@ -106,7 +106,7 @@ t('Territorio: DE no coincide con la palabra de', () => { assert.strictEqual(R.t
 t('Territorio con exclusiones: por confirmar', () => assert.strictEqual(R.territorioCubierto('Todo el mundo excepto Estados Unidos', 'US'), null));
 t('Números: (-5.00), notación científica y signo menos Unicode', () => { assert.strictEqual(R.numero('(-5.00)'), -5); assert.strictEqual(R.numero('1.2e-5'), 0.000012); assert.strictEqual(R.numero('\u22123.5'), -3.5); assert.strictEqual(R.numero('99999999999999'), null); });
 t('Cover: ISRC ajeno con ISWC propio no cobra el fonograma', () => { const r = R.cruzar(unaFila({ isrc: 'USZZZ2600001', iswc: 'T0345246801' }), [flor()], facs(), { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('cover')); });
-t('Autor con editora: por confirmar con el contrato de edición', () => { const o = flor(); o.autores[0].editora = 'Editora Demo'; const f = mandato(o, { derechos: ['autor'], soporte: true }); const e = unaFila({ territorio: 'US' }); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('editora')); });
+t('Autor con editora: por confirmar con el contrato de edición', () => { const o = flor(); o.autores[0].editora = 'Editora Demo'; const f = mandato(o, { derechos: ['autor'], soporte: true, soporteEdicion: true, soporteEncargo: true }); const e = unaFila({ territorio: 'US' }); e[0].tipoFuente = 'mlc'; const r = R.cruzar(e, [o], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('editora')); });
 t('Vigencia: periodo fuera de las fechas del mandato', () => { const f = sello().map(x => Object.assign({}, x, { fechaInicio: '2026-11-01', fechaFin: '2029-10-31' })); const r = R.cruzar(unaFila(), [flor()], f, { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.ok(r.filas[0].motivo.includes('vigencia')); const r2 = R.cruzar(unaFila({ periodo: '2026-12' }), [flor()], f, { hoy }); assert.strictEqual(r2.filas[0].estado, 'cruzada'); assert.strictEqual(R.cruzar(unaFila({ periodo: '2026-T4' }), [flor()], f, { hoy }).filas[0].estado, 'porConfirmar'); });
 t('Mandato revocado sin fecha: por confirmar', () => { const f = sello().map(x => Object.assign({}, x, { revocado: true })); assert.strictEqual(R.cruzar(unaFila(), [flor()], f, { hoy }).filas[0].estado, 'porConfirmar'); });
 t('Facultades simuladas: liquidable false', () => { const r = R.cruzar(unaFila(), [flor()], facs(), { hoy, simulado: true }); assert.strictEqual(r.liquidable, false); assert.ok(r.avisos.some(a => a.includes('simuladas'))); assert.strictEqual(R.cruzar(unaFila(), [flor()], facs(), { hoy }).liquidable, true); });
@@ -119,7 +119,7 @@ t('ISRC repetido en dos obras: avisa', () => { const o2 = lluvia(); o2.grabacion
 t('El ejemplo de la interfaz coincide con app/datos', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'reportes-ui.js'), 'utf8');
   const ej = JSON.parse(ui.match(/\/\*EJEMPLOS\*\/([\s\S]*?)\/\*FIN\*\//)[1]);
-  ['distribuidora_2026-10.csv', 'mlc_2026-10.csv', 'sociedad_2026-T3.csv'].forEach(n => assert.strictEqual(ej[n], csv(n), n));
+  ['distribuidora_2026-10.csv', 'mlc_2026-10.csv', 'sociedad_2026-T3.csv'].forEach(n => assert.strictEqual(ej[n].replace(/\r\n/g, '\n'), csv(n).replace(/\r\n/g, '\n'), n));
 });
 t('Títulos como constructor o __proto__ no truenan', () => { const r = R.cruzar([{ id: 'R1', tipoFuente: 'mlc', filas: [{ linea: 2, titulo: 'constructor', monto: 1, moneda: 'USD' }, { linea: 3, titulo: '__proto__', monto: 1, moneda: 'USD' }] }], [{ titulo: 'Constructor' }], [], { hoy }); assert.strictEqual(r.filas[0].estado, 'porConfirmar'); assert.strictEqual(r.filas[1].estado, 'sinCruce'); });
 
