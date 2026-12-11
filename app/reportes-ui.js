@@ -116,6 +116,7 @@
     }
     pintarLista();
   }
+  function hoyLocal() { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); }
   function aviso(t) { const p = document.createElement('p'); p.className = 'arch av'; p.textContent = t; $('lista').prepend(p); setTimeout(() => p.remove(), 6000); }
 
   function pintarLista() {
@@ -125,12 +126,12 @@
       const cols = Object.keys(l.columnas).join(', ');
       return `<div class="arch"><div class="cab"><span class="nom">${esc(r.id)} · ${esc(r.nombre)}</span><select data-i="${i}" aria-label="Tipo de reporte">${opts}</select><button class="x" data-quitar="${i}" title="Quitar" aria-label="Quitar">×</button></div>
         <label class="chk"><input type="checkbox" data-parte="${i}" ${r.parteDelTitular ? 'checked' : ''}> El monto ya es la parte del titular (estado de cuenta a su nombre)</label>
-        <label class="chk">Fecha en que QShow recibió este pago <input type="date" data-fecha="${i}" value="${esc(r.fechaCobro || '')}" aria-label="Fecha de cobro del reporte ${esc(r.id)}"> <span class="ayuda" style="margin:0">vacía = aún no se cobra; sin ella la etapa E no liquida</span></label>
+        <label class="chk">Fecha en que QShow recibió el depósito de este reporte <input type="date" data-fecha="${i}" max="${hoyLocal()}" value="${esc(r.fechaCobro || '')}" aria-label="Fecha de cobro del reporte ${esc(r.id)}"> <span class="ayuda" style="margin:0">Déjala vacía si QShow aún no recibe el dinero, si se depositó directo al titular o si el depósito no cuadra con el reporte (llegó en partes, con descuentos o en otra moneda): divide el CSV o concílialo aparte. Sin fecha, la etapa E deja estas filas por cobrar y sin comisión. Si la cambias, vuelve a cruzar.</span></label>
         <div class="meta">${l.filas.length} renglón(es) · separador ${l.sep === '\t' ? 'tabulador' : esc(l.sep)} · columnas reconocidas: ${esc(cols || 'ninguna')}</div>
         ${l.avisos.slice(0, 4).map(a => `<div class="av">⚠ ${esc(a)}</div>`).join('')}${l.avisos.length > 4 ? `<div class="av">… y ${l.avisos.length - 4} aviso(s) más.</div>` : ''}</div>`;
     }).join('');
     $('lista').querySelectorAll('select').forEach(s => s.onchange = () => { const r = reportes[Number(s.dataset.i)]; r.tipoFuente = s.value; r.leido = R.leerCSV(r.texto, { nombre: r.nombre, tipoFuente: s.value || undefined }); pintarLista(); });
-    $('lista').querySelectorAll('[data-fecha]').forEach(c => c.onchange = () => { reportes[Number(c.dataset.fecha)].fechaCobro = c.value; });
+    $('lista').querySelectorAll('[data-fecha]').forEach(c => c.onchange = () => { reportes[Number(c.dataset.fecha)].fechaCobro = c.value; if (ultimo) aviso('Cambiaste la fecha de cobro: vuelve a cruzar para que la etapa E la reciba.'); });
     $('lista').querySelectorAll('[data-parte]').forEach(c => c.onchange = () => { reportes[Number(c.dataset.parte)].parteDelTitular = c.checked; });
     $('lista').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { reportes.splice(Number(b.dataset.quitar), 1); pintarLista(); });
   }

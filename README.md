@@ -42,7 +42,7 @@ Quien crea o interpreta música rara vez sabe qué derechos tiene, quién los co
 
 Diagrama de flujo por responsable (talento, QShow, equipo jurídico y revisor), etapas A–E y ruta de implementación:
 
-- [Diagrama en HTML](flujo/index.html) · [PDF](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.pdf) · [PNG](flujo/QShow_Ruta_de_trabajo_Flujo_v1.0_2026-12-11.png)
+- [Diagrama en HTML](flujo/index.html)
 
 El diagrama describe la plataforma objetivo, con IA asistida y validación humana. En este MVP no hay IA: todo el diagnóstico es por reglas explicables.
 
@@ -84,7 +84,7 @@ Cruce de reportes de regalías: [`app/reportes.html`](app/reportes.html).
 
 - Importa CSV con columnas reconocibles (distribuidoras, The MLC y sociedades de gestión; probado sólo con reportes de muestra ficticios) y los cruza por ISRC, ISWC o título con la obra de la etapa B.
 - En este MVP la etapa C todavía no guarda el mandato firmado: las facultades se simulan con las reglas de C y el cruce queda marcado como no liquidable.
-- Cada reporte lleva la fecha en que QShow recibió el pago; sin ella, la etapa E no lo da por cobrado.
+- Cada reporte lleva la fecha en que QShow recibió su depósito; sin ella, o si el depósito no cuadra con el reporte, la etapa E deja esas filas por cobrar y sin comisión. El cotejo contra el comprobante bancario queda para el piloto.
 - Separa lo cobrable de lo que está por confirmar, sin facultades, sin cruce, duplicado o inválido; no convierte monedas.
 - Pruebas: `node app/test/reportes.test.js`.
 

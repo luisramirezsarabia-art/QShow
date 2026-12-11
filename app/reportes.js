@@ -350,6 +350,9 @@
   function cruzar(entrada, obras, facultades, op) {
     op = op || {};
     const hoyISO = (op.hoy instanceof Date && !isNaN(op.hoy) ? op.hoy : new Date()).toISOString().slice(0, 10);
+    // La fecha de cobro se compara con el día local del usuario (en UTC, por la tarde en México pasaría la de mañana).
+    const h0 = op.hoy instanceof Date && !isNaN(op.hoy) ? op.hoy : new Date();
+    const hoyLocalISO = h0.getFullYear() + '-' + String(h0.getMonth() + 1).padStart(2, '0') + '-' + String(h0.getDate()).padStart(2, '0');
     const arr = x => Array.isArray(x) ? x : [];
     const txt = x => typeof x === 'string' || typeof x === 'number' ? String(x) : '';
     obras = [].concat(obras || []).filter(o => o && typeof o === 'object' && txt(o.titulo).trim())
@@ -364,7 +367,7 @@
     if (entrada.length && entrada[0] && Array.isArray(entrada[0].filas)) {
       entrada.forEach((r, i) => {
         const id = r.id || 'R' + (i + 1);
-        const fc = fechaValida(r.fechaCobro, hoyISO);
+        const fc = fechaValida(r.fechaCobro, hoyLocalISO);
         reportes.push({ id, nombre: r.nombre || id, tipoFuente: r.tipoFuente || null, parteDelTitular: r.parteDelTitular === true, fechaCobro: fc, filas: r.filas.length, avisos: r.avisos || [] });
         if (txt(r.fechaCobro).trim() && !fc) avisos0.push(`${id}: la fecha de cobro "${txt(r.fechaCobro)}" no es válida (AAAA-MM-DD, no futura); el reporte queda por cobrar.`);
         const cxr = conexosDe(r.nombre);
